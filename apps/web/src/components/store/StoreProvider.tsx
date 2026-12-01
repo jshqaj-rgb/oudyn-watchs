@@ -17,6 +17,7 @@ const WISHLIST_KEY = "oudyn.wishlist.v1";
 export type CartLine = {
   key: string;
   slug: string;
+  productId?: string;
   name: string;
   ref: string;
   specLabel: string;
@@ -26,6 +27,7 @@ export type CartLine = {
   addOnLabel: string | null;
   addOnPrice: number;
   image?: string;
+  snapshot?: string;
 };
 
 type StoreValue = {
@@ -125,6 +127,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const line: CartLine = {
         key,
         slug: product.slug,
+        productId: product.id,
         name: product.name,
         ref: product.ref,
         specLabel: product.specLabel,
@@ -134,6 +137,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addOnLabel: addOn?.label ?? null,
         addOnPrice: addOn?.priceDelta ?? 0,
         image: product.images[0],
+        snapshot: product.snapshot,
       };
       return [...current, line];
     });

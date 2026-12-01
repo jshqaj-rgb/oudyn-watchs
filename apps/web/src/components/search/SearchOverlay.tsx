@@ -1,12 +1,13 @@
 "use client";
 
+import { formatPrice } from "@/lib/price";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ProductListResponse } from "@oudyn/contracts";
 import { clientProducts } from "@/lib/client-api";
-import { formatPrice } from "@/lib/api";
+
 import { CloseIcon, SearchIcon } from "@/components/visual/Icons";
 import styles from "./SearchOverlay.module.css";
 
@@ -121,7 +122,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
           )}
           {!loading &&
             results?.items.map((product) => (
-              <Link key={product.id} href={`/watches/${product.slug}`} className={styles.result} onClick={onClose}>
+              <Link key={product.id} href={`/products/${product.slug}`} className={styles.result} onClick={onClose}>
                 <span className={styles.thumb}>
                   <Image
                     src={product.images[0] ?? "/images/placeholder-watch.svg"}
@@ -139,7 +140,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               </Link>
             ))}
           {!loading && results && results.items.length > 0 && (
-            <Link href={`/watches?q=${encodeURIComponent(query.trim())}`} className={styles.all} onClick={onClose}>
+            <Link href={`/products?q=${encodeURIComponent(query.trim())}`} className={styles.all} onClick={onClose}>
               View all results
             </Link>
           )}

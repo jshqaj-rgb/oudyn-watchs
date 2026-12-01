@@ -17,7 +17,7 @@ People who want a specific modern or vintage reference without the theatre of a 
 3. Keep a short, credible catalogue. A sold reference goes to the archive rather than disappearing.
 4. Offer two clear paths: buy a watch, or sell/trade one.
 5. Let buyers hear from previous owners through long-form stories, one page per story.
-6. Collect an order request and contact enquiry without pretending card payment or authentication exists yet.
+6. Create orders and collect payment through the Shop Edge gateway, with confirmation email handled there.
 
 ## Catalogue model
 
@@ -35,7 +35,7 @@ A buyer story has a customer, location, watch reference, quote, excerpt, body, i
 - **Sell** — process, what OUDYN buys, enquiry form.
 - **Contact** — address, hours, store photography, form.
 - **Authentication / Shipping / FAQ / Privacy / Terms** — the policies a buyer needs before committing.
-- **Collections / Archive / Wishlist / Account / Checkout** — browsing, saved references, order request.
+- **Collections / Archive / Wishlist / Account / Checkout** — browsing, saved references, hosted payment.
 
 ## Boundaries
 

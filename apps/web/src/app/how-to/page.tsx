@@ -30,11 +30,11 @@ const STEPS = [
   {
     name: "Confirm the final total",
     text: "Before paying, confirm the USD price, shipping cost, insurance, estimated lead time and any import taxes or duties for your destination. The final total is confirmed in writing.",
-    note: "This site does not take online payment or create an order.",
+    note: "Enter your delivery details and continue to the provider’s secure page. The gateway checks availability and the total before payment.",
   },
   {
     name: "Pay and arrange delivery",
-    text: "Payment is arranged with the studio after availability is confirmed. We confirm the delivery address, carrier, insurance and signature requirements before dispatch.",
+    text: "We confirm the carrier, insurance and shipping cost before dispatch. Payment is completed on the provider’s secure page.",
     note: "Keep the reference number in every message so the same desk can follow the sale.",
   },
   {
@@ -86,7 +86,7 @@ export default function HowToPage() {
 
       <div className={styles.end}>
         <p>Ready to look at a specific watch?</p>
-        <a href="/watches/">Browse current references →</a>
+        <a href="/products/">Browse current references →</a>
       </div>
     </ContentPage>
   );

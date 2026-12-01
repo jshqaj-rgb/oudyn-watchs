@@ -5,9 +5,8 @@ import type {
   SpecGroup,
 } from "../contracts/index.ts";
 
-const DEFAULT_API = "https://emd.aaaaaaaa.bid/_emdash/api/content/products";
-const DEFAULT_GATEWAY = "https://shop-edge.jshqaj.workers.dev/v1/products";
-const DEFAULT_SITE_ORIGIN = "https://oudyn.com";
+const DEFAULT_GATEWAY = "https://edge.aaaaaaaa.bid/v1/products";
+const DEFAULT_SITE_ORIGIN = "https://www.oudyn.com";
 const DEFAULT_ASSET_BASE = "https://emd.aaaaaaaa.bid";
 const COLLECTION_HANDLES: CollectionHandle[] = [
   "classic",
@@ -17,33 +16,26 @@ const COLLECTION_HANDLES: CollectionHandle[] = [
   "accessories",
 ];
 
-type EmdashEntry = {
+type SourceEntry = {
   id?: unknown;
   data?: Record<string, unknown>;
 };
 
 export type CatalogConfig = {
-  token?: string;
-  /** 网关站点 key（sk_live_...）；配置后走独立网关，不再直连 EmDash */
+  /** Shop Edge site key (sk_live_...). Required; there is no direct EmDash fallback. */
   siteKey?: string;
-  /** 服务端调用时代替 Origin 头 */
+  /** The origin presented to the gateway for allow-list checks. */
   siteOrigin?: string;
-  merchantId?: string;
+  /** Optional gateway base override, e.g. a staging gateway. */
   apiUrl?: string;
-  assetBase?: string;
-  useSourceImages?: boolean;
 };
 
 const nodeEnv: Record<string, string | undefined> =
   typeof process !== "undefined" ? process.env : {};
 let config: CatalogConfig = {
-  token: nodeEnv.EMDASH_READ_TOKEN,
   siteKey: nodeEnv.SHOP_EDGE_SITE_KEY,
   siteOrigin: nodeEnv.SHOP_EDGE_SITE_ORIGIN,
-  merchantId: nodeEnv.EMDASH_MERCHANT_ID,
-  apiUrl: nodeEnv.EMDASH_API_URL,
-  assetBase: nodeEnv.EMDASH_ASSET_BASE,
-  useSourceImages: nodeEnv.EMDASH_USE_SOURCE_IMAGES === "1",
+  apiUrl: nodeEnv.SHOP_EDGE_API_BASE,
 };
 let cache: { at: number; items: Product[] } | null = null;
 const CACHE_MS = 60_000;
@@ -114,7 +106,7 @@ function imageUrl(value: unknown): string {
   if (url.startsWith("//")) url = `https:${url}`;
   else if (url.startsWith("http://")) url = url.replace(/^http:\/\//, "https://");
   if (url.startsWith("/")) {
-    url = `${(config.assetBase ?? DEFAULT_ASSET_BASE).replace(/\/$/, "")}${url}`;
+    url = `${DEFAULT_ASSET_BASE.replace(/\/$/, "")}${url}`;
   }
   return url;
 }
@@ -258,19 +250,20 @@ function collectionOf(
   };
 }
 
-function toProduct(entry: EmdashEntry): Product | null {
+function toProduct(entry: SourceEntry): Product | null {
   const data = entry.data ?? {};
   const id = text(entry.id ?? data.id);
   if (!id) return null;
 
   const category = text(data.category).toLowerCase() === "accessories" ? "accessories" : "watches";
   const name = text(data.name) || text(data.title) || "Untitled reference";
-  const price = number(data.price) ?? 0;
+  const price = number(data.price_usd) ?? number(data.price) ?? 0;
+  const priceCny = number(data.price_cny) ?? number(data.price) ?? undefined;
   const stock = Math.max(number(data.stock) ?? 0, 0);
   const description = paragraphs(data.description ?? data.long_description ?? data.body);
   const sourceImages = imageList(data);
   const record = specRecord(data.specs ?? data.specifications ?? data.attributes);
-  const useSourceImages = Boolean(config.useSourceImages);
+  const useSourceImages = false;
   const images = useSourceImages || !sourceImages.every(isPlaceholderHost)
     ? sourceImages
     : localWatchImages(id, data, record);
@@ -300,6 +293,8 @@ function toProduct(entry: EmdashEntry): Product | null {
     name,
     subtitle: text(data.subtitle ?? data.sub_name) || record.model || "",
     price,
+    priceCny,
+    snapshot: text(data.snapshot) || undefined,
     stock,
     currency: "USD",
     edition: edition ?? null,
@@ -336,6 +331,8 @@ type GatewayProduct = {
   name?: unknown;
   category?: unknown;
   price?: unknown;
+  priceUsd?: unknown;
+  snapshot?: unknown;
   stock?: unknown;
   description?: unknown;
   specs?: unknown;
@@ -344,8 +341,8 @@ type GatewayProduct = {
   merchantId?: unknown;
 };
 
-/** 网关精简商品 → catalog 原有的 EmdashEntry 形状，复用既有映射逻辑 */
-function fromGateway(item: GatewayProduct): EmdashEntry {
+/** 网关精简商品 → catalog 原有的 SourceEntry 形状，复用既有映射逻辑 */
+function fromGateway(item: GatewayProduct): SourceEntry {
   const specs =
     item.specs && typeof item.specs === "object" && !Array.isArray(item.specs)
       ? (item.specs as Record<string, unknown>)
@@ -359,17 +356,19 @@ function fromGateway(item: GatewayProduct): EmdashEntry {
       sku: item.sku,
       category: item.category,
       price: item.price,
+      price_usd: item.priceUsd,
+      price_cny: item.price,
+      snapshot: item.snapshot,
       stock: item.stock,
       description: item.description,
       specs,
       images: Array.isArray(item.images) ? item.images : [],
       cover_image: item.coverImage,
-      merchant_id: item.merchantId,
     },
   };
 }
 
-async function fetchFromGateway(page: number): Promise<EmdashEntry[]> {
+async function fetchFromGateway(page: number): Promise<SourceEntry[]> {
   const url = new URL(config.apiUrl ?? DEFAULT_GATEWAY);
   url.searchParams.set("limit", "100");
   url.searchParams.set("page", String(page));
@@ -396,47 +395,19 @@ async function fetchFromGateway(page: number): Promise<EmdashEntry[]> {
   return items.map(fromGateway);
 }
 
-async function fetchPage(page: number): Promise<EmdashEntry[]> {
-  if (config.siteKey) return fetchFromGateway(page);
-
-  const token = config.token;
-  if (!token) {
-    throw new Error("EMDASH_READ_TOKEN is not configured on the API server.");
+async function fetchPage(page: number): Promise<SourceEntry[]> {
+  if (!config.siteKey) {
+    throw new Error(
+      "SHOP_EDGE_SITE_KEY is not configured. Product data is served only through the Shop Edge gateway.",
+    );
   }
-
-  const endpoint = config.apiUrl ?? DEFAULT_API;
-  const url = new URL(endpoint);
-  url.searchParams.set("limit", "100");
-  url.searchParams.set("page", String(page));
-  const staticBuild = typeof process !== "undefined" && process.env.STATIC_EXPORT === "1";
-  if (staticBuild) url.searchParams.set("__build", process.env.BUILD_ID ?? "static");
-
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "X-EmDash-Request": "1",
-      Accept: "application/json",
-    },
-    cache: staticBuild ? "force-cache" : "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`EmDash returned ${response.status} for products page ${page}.`);
-  }
-
-  const payload = (await response.json()) as {
-    data?: { items?: EmdashEntry[] } | EmdashEntry[];
-  };
-  const data = payload.data;
-  if (Array.isArray(data)) return data;
-  return Array.isArray(data?.items) ? data.items : [];
+  return fetchFromGateway(page);
 }
 
 export async function getInventory(): Promise<Product[]> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.items;
 
-  const merchant = config.merchantId ?? "mch_oudyn";
-  const entries: EmdashEntry[] = [];
+  const entries: SourceEntry[] = [];
   for (let page = 1; page <= 10; page += 1) {
     const batch = await fetchPage(page);
     entries.push(...batch);
@@ -444,7 +415,6 @@ export async function getInventory(): Promise<Product[]> {
   }
 
   const items = entries
-    .filter((entry) => text(entry.data?.merchant_id) === merchant)
     .map(toProduct)
     .filter((product): product is Product => Boolean(product))
     .sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));

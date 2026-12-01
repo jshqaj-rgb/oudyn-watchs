@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ArchiveItem, CollectionHandle, Product } from "@oudyn/contracts";
-import { formatPrice } from "@/lib/api";
+
+import { formatPrice } from "@/lib/price";
 import { isPlaceholderImage } from "@/lib/images";
 import styles from "./ProductCard.module.css";
 
@@ -72,7 +73,7 @@ export function ProductCard({
   return (
     <article className={`${styles.card} ${className}`}>
       <Link
-        href={`/watches/${product.slug}`}
+        href={`/products/${product.slug}`}
         className={styles.link}
         aria-label={`${product.name}, ${formatPrice(product.price)}`}
       >

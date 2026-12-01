@@ -1,10 +1,11 @@
 "use client";
 
+import { formatPrice } from "@/lib/price";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Product, ProductAddOn } from "@oudyn/contracts";
-import { formatPrice } from "@/lib/api";
+
 import { useStore } from "@/components/store/StoreProvider";
 import { CartIcon, ChevronDownIcon, HeartIcon } from "@/components/visual/Icons";
 import { ProductAdvisors } from "./ProductAdvisors";
@@ -70,7 +71,7 @@ export function ProductPurchase({ product }: { product: Product }) {
 
         <p className={styles.price}>
           {formatPrice(product.price)}
-          <span>Price in USD · taxes and shipping confirmed before payment</span>
+          <span>Price in USD · taxes and shipping quoted before dispatch</span>
         </p>
         <p className={styles.edition}>
           {descriptor || (available ? `${product.stock} in stock` : "Sold out")}
@@ -170,13 +171,13 @@ export function ProductPurchase({ product }: { product: Product }) {
           <span>{available ? "Add to cart" : "Sold out"}</span>
           <span className={styles.buyPrice}>{formatPrice(total)}</span>
         </button>
-        {added && <p className={styles.status}>Added. Send the cart as an availability enquiry.</p>}
+        {added && <p className={styles.status}>Added. Continue to checkout when you are ready.</p>}
 
         <div className={styles.assurance}>
           <p>Every watch is inspected for authenticity before it is listed.</p>
-          <p>Payment is arranged with the studio after availability is confirmed.</p>
+          <p>Complete payment on the provider’s secure page.</p>
           <p>14-day money-back guarantee from delivery; see Shipping &amp; Returns.</p>
-          <p>Warranty terms, if any, are confirmed in writing before payment.</p>
+          <p>Warranty terms, if any, are confirmed in writing before dispatch.</p>
         </div>
 
         <ProductAdvisors product={product} />

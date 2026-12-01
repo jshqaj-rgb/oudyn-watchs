@@ -56,6 +56,8 @@ export type Product = {
   name: string;
   subtitle: string;
   price: number;
+  priceCny?: number;
+  snapshot?: string;
   stock: number;
   currency: string;
   edition: number | null;

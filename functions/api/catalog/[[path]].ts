@@ -7,18 +7,15 @@ import {
   listProducts,
 } from "../../../packages/catalog/index.ts";
 import type { Product } from "../../../packages/contracts/index.ts";
-
 type KV = {
   get(key: string, options?: { type?: "json" }): Promise<unknown>;
   put(key: string, value: string): Promise<void>;
 };
 
 type Env = {
-  EMDASH_READ_TOKEN?: string;
-  EMDASH_MERCHANT_ID?: string;
-  EMDASH_API_URL?: string;
-  EMDASH_ASSET_BASE?: string;
-  EMDASH_USE_SOURCE_IMAGES?: string;
+  SHOP_EDGE_SITE_KEY?: string;
+  SHOP_EDGE_SITE_ORIGIN?: string;
+  SHOP_EDGE_API_BASE?: string;
   OUDYN_KV?: KV;
 };
 
@@ -37,11 +34,9 @@ function json(body: unknown, status = 200): Response {
 
 function setup(env: Env) {
   configureCatalog({
-    token: env.EMDASH_READ_TOKEN,
-    merchantId: env.EMDASH_MERCHANT_ID,
-    apiUrl: env.EMDASH_API_URL,
-    assetBase: env.EMDASH_ASSET_BASE,
-    useSourceImages: env.EMDASH_USE_SOURCE_IMAGES === "1",
+    siteKey: env.SHOP_EDGE_SITE_KEY,
+    siteOrigin: env.SHOP_EDGE_SITE_ORIGIN,
+    apiUrl: env.SHOP_EDGE_API_BASE,
   });
 }
 
@@ -70,7 +65,7 @@ export async function onRequest(context: Context): Promise<Response> {
         status: "ok",
         products: products.filter((product) => !product.soldOut).length,
         archive: products.filter((product) => product.soldOut).length,
-        source: "emdash-functions",
+        source: "shop-edge",
       });
     }
 
@@ -129,6 +124,9 @@ export async function onRequest(context: Context): Promise<Response> {
 
     return json({ error: "Not found." }, 404);
   } catch (error) {
+    if (error instanceof ShopEdgeError) {
+      return json({ error: error.message, code: error.code }, error.status);
+    }
     return json(
       { error: error instanceof Error ? error.message : "The catalog is unavailable." },
       502,

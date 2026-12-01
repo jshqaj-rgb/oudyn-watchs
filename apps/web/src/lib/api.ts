@@ -16,11 +16,9 @@ import type {
 } from "@oudyn/contracts";
 
 configureCatalog({
-  token: process.env.EMDASH_READ_TOKEN,
-  merchantId: process.env.EMDASH_MERCHANT_ID,
-  apiUrl: process.env.EMDASH_API_URL,
-  assetBase: process.env.EMDASH_ASSET_BASE,
-  useSourceImages: process.env.EMDASH_USE_SOURCE_IMAGES === "1",
+  siteKey: process.env.SHOP_EDGE_SITE_KEY,
+  siteOrigin: process.env.SHOP_EDGE_SITE_ORIGIN,
+  apiUrl: process.env.SHOP_EDGE_API_BASE,
 });
 
 export type ProductQuery = {
@@ -87,6 +85,4 @@ export async function getArchive(): Promise<ArchiveItem[]> {
 
 
 export { collectionCatalog, getInventory };
-export function formatPrice(price: number): string {
-  return `USD ${price.toLocaleString("en-US")}`;
-}
+/** The gateway returns the settlement amount; the storefront does not convert it. */

@@ -11,7 +11,7 @@ export default function TermsPage() {
     <ContentPage
       eyebrow="Terms"
       title="Terms for a second-hand watch."
-      intro="These terms describe how this website works today. Any purchase is confirmed in writing before payment."
+      intro="These terms describe how this website works today. Orders are created through our payment gateway and paid on the provider’s secure page. Shipping and import charges are confirmed before dispatch."
       sections={[
         {
           title: "About the seller",
@@ -24,13 +24,13 @@ export default function TermsPage() {
           title: "This website is an enquiry service",
           body: [
             "Prices, stock and specifications are indicative. Submitting the contact form or emailing us does not create an order and does not reserve a watch.",
-            "No payment is taken on this website. A sale exists only after we confirm the reference, condition, final total, shipping and any import taxes in writing, and payment has cleared.",
+            "An order is created through the payment gateway, which checks availability and the total before payment. The sale is complete when the gateway confirms payment. OUDYN does not receive or store card details.",
           ],
         },
         {
           title: "Prices, currency and taxes",
           body: [
-            "Prices are shown in USD. Shipping, insurance and import taxes are confirmed before payment. We do not describe a total as including duties or VAT unless that is stated in the written confirmation for that sale.",
+            "Prices are shown in USD. Shipping, insurance and import taxes are confirmed before dispatch. We do not describe a total as including duties or VAT unless that is stated in the written confirmation for that sale.",
           ],
         },
         {
@@ -49,7 +49,7 @@ export default function TermsPage() {
         {
           title: "Payment, returns and warranty",
           body: [
-            "Payment is arranged separately after written confirmation. You may return a watch within 14 days of delivery for a full refund of the purchase price; contact us before returning it. Any warranty applies only if it is stated in the written confirmation for that specific watch. Statutory rights that cannot be excluded are unaffected.",
+            "Payment is taken on the provider’s secure page; OUDYN receives the order and payment status, not card details. You may return a watch within 14 days of delivery for a full refund of the purchase price; contact us before returning it. Any warranty applies only if it is stated in the written confirmation for that specific watch. Statutory rights that cannot be excluded are unaffected.",
           ],
         },
         {

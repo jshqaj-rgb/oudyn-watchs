@@ -16,7 +16,7 @@ export function CollectionGrid({ tiles }: { tiles: Tile[] }) {
           <h2 id="collections-title" className={styles.title}>
             Shop by family
           </h2>
-          <Link href="/watches" className="textLink">
+          <Link href="/products" className="textLink">
             All watches
           </Link>
         </div>

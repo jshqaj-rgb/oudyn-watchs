@@ -8,9 +8,10 @@ import { ProductPurchase } from "@/components/product/ProductPurchase";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { ProductAssurance } from "@/components/product/ProductAssurance";
 import { ProductFaq } from "@/components/product/ProductFaq";
-import { getProduct, getProducts } from "@/lib/api";
+import {getProduct, getProducts} from "@/lib/api";
 import styles from "./page.module.css";
 
+import { formatPrice } from "@/lib/price";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
@@ -138,10 +139,10 @@ export default async function ProductPage({ params }: { params: Params }) {
                 You may also like
               </h2>
               <span className={styles.relatedCount}>{related.length}/4</span>
-              <Link href="/watches" className={styles.relatedLink}>
+              <Link href="/products" className={styles.relatedLink}>
                 View all
               </Link>
-              <Link href="/watches" className={styles.relatedNext} aria-label="All watches">
+              <Link href="/products" className={styles.relatedNext} aria-label="All watches">
                 Next
               </Link>
             </div>

@@ -55,7 +55,7 @@ export default function AboutPage() {
                 comes with the watch. If a photograph is a placeholder, it is labelled as one. If a
                 fact cannot be verified, we say so instead of filling the gap with a story.
               </p>
-              <Link className={styles.introLink} href="/watches">
+              <Link className={styles.introLink} href="/products">
                 See what is available <span aria-hidden="true">→</span>
               </Link>
             </div>

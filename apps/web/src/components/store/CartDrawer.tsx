@@ -1,10 +1,11 @@
 "use client";
 
+import { formatPrice } from "@/lib/price";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/components/store/StoreProvider";
-import { formatPrice } from "@/lib/api";
+
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/visual/Icons";
 import styles from "./CartDrawer.module.css";
 
@@ -47,7 +48,7 @@ export function CartDrawer() {
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>Your cart is empty.</p>
             <p className={styles.emptyText}>Pieces are made in limited numbers. When they are gone, they join the archive.</p>
-            <Link href="/watches" className={styles.emptyLink} onClick={closeCart}>
+            <Link href="/products" className={styles.emptyLink} onClick={closeCart}>
               Browse the collection
             </Link>
           </div>
@@ -68,7 +69,7 @@ export function CartDrawer() {
                   <div className={styles.lineInfo}>
                     <div className={styles.lineTop}>
                       <div>
-                        <Link href={`/watches/${line.slug}`} className={styles.lineName} onClick={closeCart}>
+                        <Link href={`/products/${line.slug}`} className={styles.lineName} onClick={closeCart}>
                           {line.name}
                         </Link>
                         <p className={styles.lineMeta}>{line.specLabel}</p>
@@ -110,9 +111,12 @@ export function CartDrawer() {
                 <span className="mono">Subtotal</span>
                 <span className={styles.total}>{formatPrice(subtotal)}</span>
               </div>
-              <p className={styles.note}>Shipping and import taxes are confirmed before payment. No online checkout.</p>
+              <p className={styles.note}>Shipping and import taxes are confirmed before payment. Payment is completed on the provider’s secure page.</p>
               <Link href="/checkout" className={styles.checkout} onClick={closeCart}>
-                Request availability
+                Continue to checkout
+              </Link>
+              <Link href="/cart" className={styles.continue} onClick={closeCart}>
+                View bag
               </Link>
               <button type="button" className={styles.continue} onClick={closeCart}>
                 Continue browsing

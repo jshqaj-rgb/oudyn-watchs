@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: "Do you ship internationally?",
-    a: "We ship internationally from Hong Kong. Cost, insurance, lead time and import taxes are confirmed before payment. We do not describe a delivery date until the carrier booking is confirmed.",
+    a: "We ship internationally from Hong Kong. Cost, insurance, lead time and import taxes are confirmed before dispatch. We do not describe a delivery date until the carrier booking is confirmed.",
   },
   {
     q: "Can I sell or trade my watch?",

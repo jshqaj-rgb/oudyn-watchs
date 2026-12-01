@@ -1,6 +1,7 @@
 import cors from "cors";
 import express, { type Request, type Response } from "express";
 import { readFile, writeFile } from "node:fs/promises";
+import { loadEnvFile } from "node:process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type {
@@ -11,9 +12,25 @@ import type {
   OrderRequest,
   Product,
 } from "../../../packages/contracts/index.ts";
-import { findProduct, getInventory, getPublishedProducts } from "@oudyn/catalog";
+import {
+  configureCatalog,
+  findProduct,
+  getInventory,
+  getPublishedProducts,
+} from "@oudyn/catalog";
 
 const here = dirname(fileURLToPath(import.meta.url));
+try {
+  loadEnvFile(join(here, "..", "..", "..", ".env.local"));
+} catch {
+  // The file is optional in production and CI.
+}
+configureCatalog({
+  siteKey: process.env.SHOP_EDGE_SITE_KEY,
+  siteOrigin: process.env.SHOP_EDGE_SITE_ORIGIN,
+  apiUrl: process.env.SHOP_EDGE_API_BASE,
+});
+
 const dataDir = join(here, "..", "data");
 const port = Number(process.env.PORT ?? 4000);
 const host = process.env.HOST ?? "127.0.0.1";
@@ -124,7 +141,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
       status: "ok",
       products: published.length,
       archive: inventory.filter((product) => product.soldOut).length,
-      source: "emdash",
+      source: "shop-edge",
     });
   } catch (error) {
     unavailable(res, error);
@@ -250,91 +267,6 @@ app.get("/api/archive", async (_req: Request, res: Response) => {
       );
     res.set("Cache-Control", "no-store");
     res.json(items);
-  } catch (error) {
-    unavailable(res, error);
-  }
-});
-
-app.post("/api/orders", async (req: Request, res: Response) => {
-  const body = req.body as Partial<OrderRequest>;
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const address = typeof body.address === "string" ? body.address.trim() : "";
-  const city = typeof body.city === "string" ? body.city.trim() : "";
-  const postalCode = typeof body.postalCode === "string" ? body.postalCode.trim() : "";
-  const country = typeof body.country === "string" ? body.country.trim() : "";
-  const requested = Array.isArray(body.lines) ? body.lines : [];
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    res.status(400).json({ error: "Enter a valid email address." });
-    return;
-  }
-  if (!name || !address || !city || !postalCode || !country) {
-    res.status(400).json({ error: "Complete the delivery address." });
-    return;
-  }
-  if (requested.length === 0) {
-    res.status(400).json({ error: "The bag is empty." });
-    return;
-  }
-
-  try {
-    const inventory = await getInventory();
-    const lines: {
-      slug: string;
-      name: string;
-      ref: string;
-      addOnId: string | null;
-      quantity: number;
-      unitPrice: number;
-    }[] = [];
-
-    for (const line of requested as OrderLineInput[]) {
-      const product = inventory.find((item) => item.slug === line.slug);
-      if (!product) {
-        res.status(400).json({ error: `Unknown reference: ${line.slug}` });
-        return;
-      }
-      if (product.soldOut) {
-        res.status(400).json({ error: `${product.name} is no longer available.` });
-        return;
-      }
-      const addOn = product.addOns.find((item) => item.id === line.addOnId);
-      if (line.addOnId && !addOn) {
-        res.status(400).json({ error: `Unknown add-on for ${product.name}.` });
-        return;
-      }
-      const quantity = Math.min(Math.max(Number(line.quantity) || 1, 1), 9);
-      lines.push({
-        slug: product.slug,
-        name: product.name,
-        ref: product.ref,
-        addOnId: addOn?.id ?? null,
-        quantity,
-        unitPrice: product.price + (addOn?.priceDelta ?? 0),
-      });
-    }
-
-    const total = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-    const orderId = `ODN-${Date.now().toString(36).toUpperCase()}`;
-    const file = join(dataDir, "orders.json");
-    let orders: unknown[] = [];
-    try {
-      orders = JSON.parse(await readFile(file, "utf8"));
-    } catch {
-      orders = [];
-    }
-    orders.push({
-      id: orderId,
-      createdAt: new Date().toISOString(),
-      status: "pending-confirmation",
-      customer: { email, name, address, city, postalCode, country },
-      lines,
-      total,
-      currency: "USD",
-    });
-    await writeFile(file, `${JSON.stringify(orders, null, 2)}\n`);
-    res.status(201).json({ ok: true, orderId, total, email });
   } catch (error) {
     unavailable(res, error);
   }

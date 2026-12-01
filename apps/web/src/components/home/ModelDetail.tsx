@@ -1,12 +1,13 @@
 "use client";
 
+import { formatPrice } from "@/lib/price";
 import Link from "next/link";
 import { useState } from "react";
 import Image from "next/image";
 import type { Product } from "@oudyn/contracts";
 import { SpecGroups } from "@/components/product/SpecGroups";
 import { SpecAccordion } from "@/components/product/SpecAccordion";
-import { formatPrice } from "@/lib/api";
+
 import { isPlaceholderImage } from "@/lib/images";
 import styles from "./ModelDetail.module.css";
 
@@ -42,7 +43,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
         </div>
 
         <div className={styles.stage}>
-          <Link href={`/watches/${product.slug}`} className={styles.stageLink} aria-label={`View ${product.name}`}>
+          <Link href={`/products/${product.slug}`} className={styles.stageLink} aria-label={`View ${product.name}`}>
             <div className={styles.visual}>
               <Image
                 key={product.slug}
@@ -66,7 +67,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
           <p className={styles.price}>{formatPrice(product.price)}</p>
           <p className={styles.edition}>{product.editionLabel}</p>
 
-          <Link href={`/watches/${product.slug}`} className={styles.viewLink}>
+          <Link href={`/products/${product.slug}`} className={styles.viewLink}>
             Open reference file <span aria-hidden="true">→</span>
           </Link>
 

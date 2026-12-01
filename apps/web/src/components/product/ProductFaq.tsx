@@ -33,7 +33,7 @@ const QUESTIONS = [
   {
     question: "How is the watch shipped?",
     answer:
-      "We ship from Hong Kong. Cost, insurance, lead time and any import taxes are confirmed in writing before payment. We do not describe a delivery date until the carrier booking is confirmed.",
+      "We ship from Hong Kong. Cost, insurance, lead time and any import taxes are confirmed in writing before dispatch. We do not describe a delivery date until the carrier booking is confirmed.",
   },
 ];
 

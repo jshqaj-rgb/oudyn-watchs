@@ -11,10 +11,10 @@ export default function ShippingPage() {
     <ContentPage
       eyebrow="Shipping & returns"
       title="Shipping is quoted, not promised."
-      intro="We ship from Hong Kong. Cost, insurance, lead time and import taxes are confirmed in writing before payment, because they depend on the destination and the value of the watch."
+      intro="We ship from Hong Kong. The amount shown covers the watch only; insured shipping, lead time and import taxes are confirmed before dispatch. Payment is completed on the provider’s secure page."
       sections={[
         {
-          title: "Before payment",
+          title: "Before dispatch",
           body: [
             "We confirm the destination, carrier, insured value and total shipping cost in writing. We do not describe a delivery date until the carrier booking is confirmed.",
           ],
@@ -22,7 +22,7 @@ export default function ShippingPage() {
         {
           title: "Import taxes and duties",
           body: [
-            "Import taxes and duties depend on the destination and are not included in the USD price shown on the listing. We tell you what we know before payment; any charge collected by customs is the buyer's responsibility unless we state otherwise in writing.",
+            "Import taxes and duties depend on the destination and are not included in the USD price shown on the listing. We tell you what we know before dispatch; any charge collected by customs is the buyer's responsibility unless we state otherwise in writing.",
           ],
         },
         {

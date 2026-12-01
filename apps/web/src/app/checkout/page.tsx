@@ -3,24 +3,27 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { CheckoutView } from "@/components/store/CheckoutView";
 
 export const metadata: Metadata = {
-  title: "Availability enquiry",
-  description: "Ask about a reference. No payment is taken online.",
+  title: "Secure checkout",
+  description:
+    "Complete your OUDYN order. Payment is handled by our payment provider; order details are confirmed by email.",
 };
 
 export default function CheckoutPage() {
   return (
-    <main id="main" className="pageMain">
+    <main id="main">
       <div className="container">
         <PageHeader
-          title="Availability enquiry"
-          intro="No payment is taken on this site and no order is created. Send the reference you want; we confirm availability, condition and the final total in writing first."
+          title="Secure checkout"
+          intro="Complete delivery details and pay on the provider’s secure page. We confirm the watch, insured shipping and the final USD total by email."
           meta={
             <>
-              <span>No online payment</span>
-              <span>Enquiry only</span>
+              <span>Card payment</span>
+              <span>USD</span>
             </>
           }
         />
+      </div>
+      <div className="container">
         <CheckoutView />
       </div>
     </main>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogBrowser } from "@/components/product/CatalogBrowser";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { formatPrice, getCollection, getCollections, getProducts } from "@/lib/api";
+import {getCollection, getCollections, getProducts} from "@/lib/api";
 
+import { formatPrice } from "@/lib/price";
 type Params = Promise<{ handle: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { handle } = await params;

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/static/ContentPage";
-import { getProducts, formatPrice } from "@/lib/api";
+import {getProducts} from "@/lib/api";
 import { SITE } from "@/lib/site";
 import styles from "./page.module.css";
 
+import { formatPrice } from "@/lib/price";
 export const metadata: Metadata = {
   title: "Reviews & inspection notes",
   description:
@@ -60,7 +61,7 @@ export default async function ReviewsPage() {
               <span>{product.condition}</span>
             </div>
             <h2>
-              <Link href={`/watches/${product.slug}`}>{product.name}</Link>
+              <Link href={`/products/${product.slug}`}>{product.name}</Link>
             </h2>
             <p className={styles.meta}>
               {product.year} · {product.setLabel} · {formatPrice(product.price)}
@@ -70,7 +71,7 @@ export default async function ReviewsPage() {
                 product.description[0] ||
                 "Inspected and described as a pre-owned watch before listing."}
             </p>
-            <Link className={styles.link} href={`/watches/${product.slug}`}>
+            <Link className={styles.link} href={`/products/${product.slug}`}>
               Read the listing →
             </Link>
           </article>

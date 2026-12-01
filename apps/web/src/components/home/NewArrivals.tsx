@@ -71,7 +71,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className={styles.card} />
           ))}
-          <Link href="/watches?sort=newest" className={styles.endCard}>
+          <Link href="/products?sort=newest" className={styles.endCard}>
             <span className={styles.endLabel}>All acquisitions</span>
             <span className={styles.endArrow} aria-hidden="true">→</span>
           </Link>

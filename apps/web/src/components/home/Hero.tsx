@@ -28,7 +28,7 @@ export function Hero() {
           </p>
 
           <div className={styles.actions}>
-            <Link href="/watches" className={styles.primary}>
+            <Link href="/products" className={styles.primary}>
               Shop the collection <span aria-hidden="true">→</span>
             </Link>
             <Link href="/sell" className={styles.secondary}>

@@ -2,7 +2,7 @@
 
 Independent reseller of pre-owned luxury watches in Hong Kong and Guangzhou.
 
-This repository is a catalogue and enquiry site. It does **not** take online payment, create orders, reserve stock or offer customer accounts. Product prices, stock, condition and set contents come from the EmDash product API; the site describes what the backend supplies and does not invent missing specifications.
+This repository is a catalogue with hosted card checkout through the Shop Edge gateway. The gateway is the source of truth for orders, stock, totals, payment state and confirmation email; the browser only receives public product data. Insured shipping and import charges are confirmed before dispatch. Customer accounts are not offered. Product prices, stock, condition and set contents come from the Shop Edge gateway; the site describes what the backend supplies and does not invent missing specifications.
 
 - Production: `https://www.oudyn.com`
 - Repository: `https://github.com/jshqaj-rgb/oudyn-watchs`
@@ -14,7 +14,7 @@ This repository is a catalogue and enquiry site. It does **not** take online pay
 | --- | --- |
 | Storefront | Next.js 15.5 App Router, React 19, TypeScript (strict) |
 | Styling | CSS Modules + global design tokens |
-| Catalogue | EmDash content API, merchant `mch_oudyn` |
+| Catalogue | Shop Edge gateway, `/v1/products` |
 | Build-time data | `packages/catalog` (`@oudyn/catalog`) |
 | Runtime API | Cloudflare Pages Functions in `functions/api/` |
 | Deployment | Cloudflare Pages, static export to `apps/web/out` |
@@ -27,14 +27,13 @@ This repository is a catalogue and enquiry site. It does **not** take online pay
 Build:
   Next static export
     → packages/catalog
-      → shop-edge gateway (when SHOP_EDGE_SITE_KEY is set)
-      → EmDash product API (fallback with EMDASH_READ_TOKEN)
+      → Shop Edge gateway (SHOP_EDGE_SITE_KEY required)
 
 Runtime:
   Browser
     → /api/catalog/*            (Pages Function)
     → /api/zven-products        (Pages Function)
-      → shop-edge / EmDash
+      → Shop Edge gateway
 
 Writes:
   Contact enquiry
@@ -47,7 +46,7 @@ No separate production backend is required. `apps/api` exists only so `next dev`
 ### Source-of-truth rules
 
 - `packages/catalog` is the only product adapter for build-time data and Pages Functions.
-- `apps/api` reuses `@oudyn/catalog`; do not add a second EmDash mapper.
+- `apps/api` reuses `@oudyn/catalog`; do not add a second product mapper.
 - `apps/web/src/lib/api.ts` is the server-side build adapter.
 - `apps/web/src/lib/client-api.ts` contains browser helpers only.
 - Product records are normalised once, in the catalogue package.
@@ -58,7 +57,8 @@ Requirements: Node 22, npm 10+.
 
 ```bash
 npm install
-cp .env.example apps/web/.env.local   # add SHOP_EDGE_SITE_KEY or EMDASH_READ_TOKEN
+cp .env.example .env.local              # add SHOP_EDGE_SITE_KEY
+cp .env.example apps/web/.env.local     # same key for next build
 npm run dev
 ```
 
@@ -85,8 +85,8 @@ Full local test with Pages Functions:
 
 ```bash
 HOME=/tmp/wranglerhome npx wrangler pages dev apps/web/out --port 8789 \
-  --binding EMDASH_READ_TOKEN=... \
-  --binding EMDASH_MERCHANT_ID=mch_oudyn
+  --binding SHOP_EDGE_SITE_KEY=... \
+  --binding SHOP_EDGE_SITE_ORIGIN=https://www.oudyn.com
 ```
 
 ### Cloudflare Pages
@@ -103,16 +103,12 @@ Configure environment variables in **Pages → Settings → Environment variable
 
 | Variable | Build | Runtime | Required | Purpose |
 | --- | --- | --- | --- | --- |
-| `SHOP_EDGE_SITE_KEY` | yes | yes | recommended | Site key for the shop-edge gateway |
-| `SHOP_EDGE_SITE_ORIGIN` | optional | optional | no | Origin header sent to the gateway; default `https://oudyn.com` |
-| `EMDASH_READ_TOKEN` | fallback | fallback | only without gateway key | Server-only EmDash bearer token |
-| `EMDASH_MERCHANT_ID` | yes | yes | yes | Must be `mch_oudyn` |
-| `EMDASH_API_URL` | optional | optional | no | Products endpoint override |
-| `EMDASH_ASSET_BASE` | optional | optional | no | Prefix for relative image paths |
-| `EMDASH_USE_SOURCE_IMAGES` | optional | optional | no | `1` keeps source covers; placeholder policy is the default |
+| `SHOP_EDGE_SITE_KEY` | yes | yes | **yes** | Site key for product reads, orders and payment |
+| `SHOP_EDGE_SITE_ORIGIN` | yes | yes | yes | Origin header sent to the gateway; `https://www.oudyn.com` in production |
+| `SHOP_EDGE_API_BASE` | optional | optional | no | Gateway base override; default `https://edge.aaaaaaaa.bid` |
 | `NEXT_PUBLIC_SITE_URL` | optional | — | no | Canonical URL; default `https://www.oudyn.com` |
 
-`EMDASH_READ_TOKEN` and `SHOP_EDGE_SITE_KEY` are server secrets. They must never appear in client bundles, committed files or `NEXT_PUBLIC_*` variables.
+`SHOP_EDGE_SITE_KEY` is a server secret. It must never appear in client bundles, committed files or `NEXT_PUBLIC_*` variables.
 
 Bind a KV namespace named `OUDYN_KV` in **Settings → Functions → KV namespace bindings** to enable contact enquiries. Without it, reads still work and `POST /api/catalog/contact` returns `503`.
 
@@ -132,7 +128,7 @@ Bind a KV namespace named `OUDYN_KV` in **Settings → Functions → KV namespac
 | `/reviews` | Inspection notes for current references; no paid testimonials |
 | `/how-to` | Six-step buying guide |
 | `/privacy`, `/terms` | Legal pages |
-| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; checkout disabled and replaced by an enquiry |
+| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; delivery form and hosted card payment |
 | `/llms.txt` | Machine-readable site and catalogue summary |
 | `/robots.txt`, `/sitemap.xml` | Crawler directives and URL inventory |
 
@@ -149,24 +145,49 @@ All production endpoints are Pages Functions:
 | GET | `/api/catalog/collections/:handle` | Collection and matching products |
 | GET | `/api/catalog/archive` | Sold references |
 | POST | `/api/catalog/contact` | Stores a contact enquiry in `OUDYN_KV` |
-| GET | `/api/zven-products` | Minimal array: `id`, `name`, `price`, `stock`, `image` |
+| GET | `/api/catalog/products` | Server-side catalog reads for static generation only |
 
-Online checkout, order creation and newsletter signup are intentionally absent. Do not add payment endpoints without a payment provider, server-side total calculation, stock locking and email delivery.
+Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line, then `payments.methods`. If a provider exists, `payments.pay` returns the hosted checkout URL; if not, the order is created, `notify` is called, and the page shows the email-payment instructions. Order status is read with `orders.get`. The browser never sends a trusted amount, card data never reaches OUDYN, and stock is checked by the gateway.
+
+The gateway must have the site origin allow-listed and a success path set to:
+
+```text
+/success?orderNo={orderNo}
+```
+
+Payment requires Waffo to be configured on the gateway and the OUDYN products to be synced. If no provider is available, the order is still created and the page offers email follow-up; if the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
+
+Order payload:
+
+```json
+{
+  "lines": [{ "productId": "01M7...", "quantity": 1 }],
+  "customer": {
+    "name": "A. Buyer",
+    "phone": "+852 0000 0000",
+    "email": "buyer@example.com",
+    "address": "1 Example Road, Hong Kong"
+  },
+  "idempotencyKey": "uuid"
+}
+```
+
+The confirmation email is sent by the gateway (Resend) when it is configured there; OUDYN does not keep a second mail sender.
 
 ## 7. Product data and currency
 
-The adapter reads `id`, `name`, `price`, `stock`, `cover_image`/`images`, then optional rich fields. EmDash currently supplies a Chinese `specs` object (brand, model, reference, year, case, material, movement, dial, bracelet, condition, accessories, warranty); it is split into `REFERENCE`, `CASE`, `MOVEMENT`, `DIAL`, `BRACELET`, `CONDITION & SET`. Missing fields are hidden, never guessed.
+The adapter reads `id`, `name`, `price`, `stock`, `cover_image`/`images`, then optional rich fields from `GET /v1/products`. The supplied Chinese `specs` object (brand, model, reference, year, case, material, movement, dial, bracelet, condition, accessories, warranty) is split into `REFERENCE`, `CASE`, `MOVEMENT`, `DIAL`, `BRACELET`, `CONDITION & SET`. Missing fields are hidden, never guessed.
 
 ### Currency
 
 - **All UI and structured-data currency is USD.**
-- `formatPrice()` renders `USD 52,000`.
-- JSON-LD uses `"priceCurrency": "USD"`.
-- The numeric amount is taken from EmDash unchanged. **No FX conversion is performed.** The current backend values are treated as USD; if EmDash continues to store CNY, normalise or convert upstream before launch.
+- The gateway is responsible for currency conversion and returns the settlement amount. The storefront does not apply an exchange rate.
+- `formatPrice()` only formats the supplied number with the `USD` prefix.
+- JSON-LD uses `"priceCurrency": "USD"` and the supplied amount.
 
 ### Images
 
-The default product images are local placeholder photographs in `apps/web/public/images/rolex/`. They are labelled in the UI as placeholders because they are not photographs of the actual watches. `EMDASH_USE_SOURCE_IMAGES=1` keeps original covers only when those covers are real watch photography.
+The default product images are local placeholder photographs in `apps/web/public/images/rolex/`. They are labelled in the UI as placeholders because they are not photographs of the actual watches.
 
 ## 8. Design specification
 
@@ -237,14 +258,14 @@ No other colours. The lume green dot is the only accent; do not use it for butto
 ## 11. Limits and non-goals
 
 - Static export: product listing filtering and sorting happen in the browser; no server-side search.
-- No accounts, login, saved server-side wishlists, payment, order creation or stock reservation.
+- No accounts, login or saved server-side wishlists. Orders, stock and payment state are held by the Shop Edge gateway; OUDYN stores no card data.
 - Contact storage requires `OUDYN_KV`; without it the form returns `503`.
-- Product records are supplied by EmDash. Missing specifications are hidden rather than invented.
+- Product records are supplied by the Shop Edge gateway. Missing specifications are hidden rather than invented.
 - Images are placeholders until real photographs are supplied.
 - No published legal entity, company number, street address or telephone number; appointment addresses and company details are shared before a transaction.
 - The 14-day money-back guarantee, authenticity guarantee and 40-person quality/security team are business commitments stated on the site; legal review for the target market is still required.
-- Import taxes, duties and delivery costs are confirmed in writing before payment; no DDP claim is made without a written quote.
-- No EU/UK representative, payment provider, email delivery service or analytics provider is configured.
+- No card data is collected. Import taxes, duties and insured delivery are confirmed in writing before dispatch; no DDP claim is made without a written quote.
+- No EU/UK representative or analytics provider is configured. Card payment and confirmation email are handled by the Shop Edge gateway; OUDYN stores no card data.
 - Architecture is a Cloudflare Pages site, not a full commerce platform.
 
 ## 12. Repository map
@@ -253,7 +274,7 @@ No other colours. The lume green dot is the only accent; do not use it for butto
 apps/web/                 Next.js storefront (static export)
 apps/api/                 Local-only Express catalogue emulator
 functions/api/            Cloudflare Pages Functions (production API)
-packages/catalog/         Shared EmDash adapter, filters, facets, data
+packages/catalog/         Shared Shop Edge adapter, filters, facets, data
 packages/contracts/       Shared TypeScript types
 scripts/serve-static.mjs  Dependency-free preview server
 ```
