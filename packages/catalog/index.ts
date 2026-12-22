@@ -123,7 +123,7 @@ function imageList(data: Record<string, unknown>): string[] {
       }
     });
   }
-  const cover = imageUrl(data.cover_image ?? data.image ?? data.cover);
+  const cover = imageUrl(data.cover_image ?? data.coverImage ?? data.image ?? data.cover);
   return Array.from(new Set([cover, ...list].filter(Boolean)));
 }
 
@@ -226,10 +226,6 @@ function localWatchImages(id: string, data: Record<string, unknown>, record: Rec
   return [`/images/rolex/${pool[shift]}.jpg`];
 }
 
-function isPlaceholderHost(url: string): boolean {
-  return /^https:\/\/images\.pexels\.com\//i.test(url);
-}
-
 function collectionOf(
   data: Record<string, unknown>,
   category: "watches" | "accessories",
@@ -263,10 +259,8 @@ function toProduct(entry: SourceEntry): Product | null {
   const description = paragraphs(data.description ?? data.long_description ?? data.body);
   const sourceImages = imageList(data);
   const record = specRecord(data.specs ?? data.specifications ?? data.attributes);
-  const useSourceImages = false;
-  const images = useSourceImages || !sourceImages.every(isPlaceholderHost)
-    ? sourceImages
-    : localWatchImages(id, data, record);
+  // Always prefer images supplied by the catalog backend. Local images are only a fallback.
+  const images = sourceImages.length ? sourceImages : localWatchImages(id, data, record);
   const specs = specGroups(data.specs ?? data.specifications ?? data.attributes);
   const includedRaw = data.included ?? data.whats_included ?? data.set_contents;
   const included = strings(includedRaw).length
