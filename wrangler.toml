@@ -12,7 +12,16 @@ compatibility_date = "2025-11-19"
 # Bind a KV namespace named OUDYN_KV in the Pages dashboard to enable
 # contact enquiries. Orders and payment state are held by the Shop Edge gateway.
 
-# Build/runtime variables are configured in Cloudflare Pages:
-# Settings -> Environment variables (Production and Preview).
-# Required: SHOP_EDGE_SITE_KEY, SHOP_EDGE_SITE_ORIGIN,
-# NEXT_PUBLIC_SHOP_EDGE_SITE_KEY, NEXT_PUBLIC_SHOP_EDGE_API_BASE.
+# Build/runtime configuration managed in wrangler.toml.
+# SHOP_EDGE_SITE_KEY and NEXT_PUBLIC_SHOP_EDGE_SITE_KEY are Secrets in Cloudflare Pages,
+# set separately for Production and Preview; do not commit them here.
+
+[vars]
+SHOP_EDGE_SITE_ORIGIN = "https://www.oudyn.com"
+SHOP_EDGE_API_BASE = "https://edge.aaaaaaaa.bid"
+NEXT_PUBLIC_SHOP_EDGE_API_BASE = "https://edge.aaaaaaaa.bid"
+
+[env.preview.vars]
+SHOP_EDGE_SITE_ORIGIN = "https://www.oudyn.com"
+SHOP_EDGE_API_BASE = "https://edge.aaaaaaaa.bid"
+NEXT_PUBLIC_SHOP_EDGE_API_BASE = "https://edge.aaaaaaaa.bid"
