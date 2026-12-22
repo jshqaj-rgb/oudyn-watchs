@@ -362,8 +362,17 @@ function fromGateway(item: GatewayProduct): SourceEntry {
   };
 }
 
-async function fetchFromGateway(page: number): Promise<SourceEntry[]> {
+function gatewayProductsUrl(): URL {
   const url = new URL(config.apiUrl ?? DEFAULT_GATEWAY);
+  const path = url.pathname.replace(/\/+$/, "");
+  if (!path.endsWith("/v1/products")) {
+    url.pathname = `${path}/v1/products`;
+  }
+  return url;
+}
+
+async function fetchFromGateway(page: number): Promise<SourceEntry[]> {
+  const url = gatewayProductsUrl();
   url.searchParams.set("limit", "100");
   url.searchParams.set("page", String(page));
   const staticBuild = typeof process !== "undefined" && process.env.STATIC_EXPORT === "1";
