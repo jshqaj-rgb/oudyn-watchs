@@ -1,9 +1,8 @@
-export type CollectionHandle =
-  | "classic"
-  | "toolwatches"
-  | "collaborations"
-  | "limited-edition"
-  | "accessories";
+/**
+ * Collection handles are derived from the live catalogue and used as the
+ * /collections/[handle] segment. They are not a fixed list.
+ */
+export type CollectionHandle = string;
 
 export type DialTone = "black" | "white" | "gray" | "cream" | "panda";
 export type BezelStyle = "dive" | "smooth" | "coin" | "cushion";
@@ -54,6 +53,7 @@ export type Product = {
   slug: string;
   ref: string;
   name: string;
+  brand: string;
   subtitle: string;
   price: number;
   priceCny?: number;

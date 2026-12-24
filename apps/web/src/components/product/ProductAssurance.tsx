@@ -2,8 +2,8 @@ import styles from "./ProductAssurance.module.css";
 
 const ITEMS = [
   {
-    title: "Guaranteed authentic watches",
-    body: "Every watch we list is authentic. Each one is inspected for authenticity before listing, and any deviation from its original condition is stated in the listing.",
+    title: "Inspected before it is listed",
+    body: "Every watch is examined before listing. We state what we observed, what was replaced and what we could not verify; an unverified point is described as unverified.",
     art: "shield",
     label: "Authenticity guarantee",
   },
@@ -14,10 +14,10 @@ const ITEMS = [
     label: "14-day refund",
   },
   {
-    title: "We are here for you",
-    body: "A 40-person quality and security team monitors our listings around the clock. If you have a question or concern, write to studio@oudyn.com and we will find a solution.",
+    title: "One desk, before and after",
+    body: "The same inbox answers the questions asked before a sale and the ones asked after delivery. Write to studio@oudyn.com with the reference number and you reach the desk that handled it.",
     art: "desk",
-    label: "40-person team",
+    label: "Direct contact",
   },
 ] as const;
 

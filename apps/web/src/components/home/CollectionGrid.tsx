@@ -9,6 +9,8 @@ type Tile = {
 };
 
 export function CollectionGrid({ tiles }: { tiles: Tile[] }) {
+  if (tiles.length === 0) return null;
+
   return (
     <section className={styles.section} aria-labelledby="collections-title">
       <div className="container">
@@ -16,7 +18,7 @@ export function CollectionGrid({ tiles }: { tiles: Tile[] }) {
           <h2 id="collections-title" className={styles.title}>
             Shop by family
           </h2>
-          <Link href="/products" className="textLink">
+          <Link href="/watches" className="textLink">
             All watches
           </Link>
         </div>
@@ -52,7 +54,7 @@ export function CollectionGrid({ tiles }: { tiles: Tile[] }) {
             <Link href="/sell" className={styles.tile} aria-label="Sell your watch to OUDYN">
               <div className={styles.media}>
                 <Image
-                  src="/images/rolex/rolex-white.jpg"
+                  src={tiles[0].image}
                   alt=""
                   fill
                   sizes="(max-width: 767px) 50vw, 50vw"

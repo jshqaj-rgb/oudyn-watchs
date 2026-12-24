@@ -45,7 +45,7 @@ export function WishlistView() {
           The heart on a reference keeps it here. The list is stored in this browser, not on a
           server.
         </p>
-        <Link href="/products" className={styles.action}>
+        <Link href="/watches" className={styles.action}>
           Browse watches
         </Link>
       </div>

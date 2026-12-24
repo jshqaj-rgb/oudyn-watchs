@@ -128,7 +128,7 @@ Bind a KV namespace named `OUDYN_KV` in **Settings → Functions → KV namespac
 | `/reviews` | Inspection notes for current references; no paid testimonials |
 | `/how-to` | Six-step buying guide |
 | `/privacy`, `/terms` | Legal pages |
-| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; delivery form and hosted card payment |
+| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; delivery form and order request |
 | `/llms.txt` | Machine-readable site and catalogue summary |
 | `/robots.txt`, `/sitemap.xml` | Crawler directives and URL inventory |
 
@@ -147,15 +147,9 @@ All production endpoints are Pages Functions:
 | POST | `/api/catalog/contact` | Stores a contact enquiry in `OUDYN_KV` |
 | GET | `/api/catalog/products` | Server-side catalog reads for static generation only |
 
-Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line, then `payments.methods`. If a provider exists, `payments.pay` returns the hosted checkout URL; if not, the order is created, `notify` is called, and the page shows the email-payment instructions. Order status is read with `orders.get`. The browser never sends a trusted amount, card data never reaches OUDYN, and stock is checked by the gateway.
+Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line, then `POST /v1/orders/:orderNo/notify`. There is no online payment step: the page confirms that the request was logged and that the desk replies by email with availability, the final USD total and payment instructions. If the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
 
-The gateway must have the site origin allow-listed and a success path set to:
-
-```text
-/success?orderNo={orderNo}
-```
-
-Payment requires Waffo to be configured on the gateway and the OUDYN products to be synced. If no provider is available, the order is still created and the page offers email follow-up; if the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
+The gateway must have the site origin allow-listed. No success path or payment provider is required.
 
 Order payload:
 
@@ -176,7 +170,7 @@ The confirmation email is sent by the gateway (Resend) when it is configured the
 
 ## 7. Product data and currency
 
-The adapter reads `id`, `name`, `price`, `stock`, `cover_image`/`images`, then optional rich fields from `GET /v1/products`. The supplied Chinese `specs` object (brand, model, reference, year, case, material, movement, dial, bracelet, condition, accessories, warranty) is split into `REFERENCE`, `CASE`, `MOVEMENT`, `DIAL`, `BRACELET`, `CONDITION & SET`. Missing fields are hidden, never guessed.
+The adapter reads `id`, `slug`, `name`, `sku`, `price`, `stock`, `coverImage`/`images`, `description` and `specs` from `GET /v1/products`. Brand and model names are split with the alias table in `packages/catalog/families.ts`; families, spec chips (`31 MM · OYSTERSTEEL`), tags and spec groups are derived from the product name, the description and the optional `specs` object. The Chinese source description is never rendered: it can contain an official RMB price and a rolex.com link that OUDYN does not publish. Missing fields are hidden, never guessed; unverified condition points stay marked unverified.
 
 ### Currency
 

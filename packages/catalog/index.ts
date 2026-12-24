@@ -1,20 +1,21 @@
 import type {
+  Collection,
   CollectionHandle,
+  CollectionWithCount,
   Product,
   ProductAddOn,
   SpecGroup,
 } from "../contracts/index.ts";
+import {
+  caseFacts,
+  familyFor,
+  materialLabel,
+  splitProductName,
+} from "./families";
 
 const DEFAULT_GATEWAY = "https://edge.aaaaaaaa.bid/v1/products";
 const DEFAULT_SITE_ORIGIN = "https://www.oudyn.com";
 const DEFAULT_ASSET_BASE = "https://emd.aaaaaaaa.bid";
-const COLLECTION_HANDLES: CollectionHandle[] = [
-  "classic",
-  "toolwatches",
-  "collaborations",
-  "limited-edition",
-  "accessories",
-];
 
 type SourceEntry = {
   id?: unknown;
@@ -229,86 +230,101 @@ function localWatchImages(id: string, data: Record<string, unknown>, record: Rec
   return [`/images/rolex/${pool[shift]}.jpg`];
 }
 
-function collectionOf(
-  data: Record<string, unknown>,
-  category: "watches" | "accessories",
-): { collection: CollectionHandle; collectionLabel?: string } {
-  const raw = text(data.collection ?? data.collection_handle ?? data.family);
-  const handle = raw.toLowerCase().replace(/\s+/g, "-") as CollectionHandle;
-  if (COLLECTION_HANDLES.includes(handle)) return { collection: handle, collectionLabel: undefined };
-  const record = specRecord(data.specs ?? data.specifications);
-  const model = `${record.model ?? ""} ${record.reference ?? ""} ${text(data.name)}`.toLowerCase();
-  if (/(daytona|chronograph)/.test(model)) return { collection: "limited-edition", collectionLabel: "Pre-owned" };
-  if (/(submariner|sea-dweller|deepsea|gmt|explorer|air-king|milgauss|yacht-master|diver)/.test(model)) {
-    return { collection: "toolwatches", collectionLabel: "Pre-owned" };
-  }
-  const label = raw ? raw.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : undefined;
-  return {
-    collection: category === "accessories" ? "accessories" : "classic",
-    collectionLabel: label ?? "Pre-owned",
-  };
-}
-
 function toProduct(entry: SourceEntry): Product | null {
   const data = entry.data ?? {};
   const id = text(entry.id ?? data.id);
   if (!id) return null;
 
-  const category = text(data.category).toLowerCase() === "accessories" ? "accessories" : "watches";
-  const name = text(data.name) || text(data.title) || "Untitled reference";
+  const category = /accessor|配件|表带/i.test(text(data.category)) ? "accessories" : "watches";
+  const rawName = text(data.name) || text(data.title) || "Untitled reference";
+  const { brand, model, name } = splitProductName(rawName);
   const price = number(data.price_usd) ?? number(data.price) ?? 0;
   const priceCny = number(data.price_cny) ?? number(data.price) ?? undefined;
   const stock = Math.max(number(data.stock) ?? 0, 0);
-  const description = paragraphs(data.description ?? data.long_description ?? data.body);
-  const sourceImages = imageList(data);
   const record = specRecord(data.specs ?? data.specifications ?? data.attributes);
-  // Always prefer images supplied by the catalog backend. Local images are only a fallback.
+  const rawText = [text(data.description), text(data.long_description)].filter(Boolean).join(" ");
+  const facts = caseFacts(`${rawText} ${record.casesize ?? ""} ${record.material ?? ""}`);
+  const diameter = text(record.casesize).replace(/\s?mm$/i, "") || facts.diameter;
+  const material = materialLabel(record.material || facts.material);
+  const sourceImages = imageList(data);
+  // Images come from the catalog backend. Local photographs are the fallback only.
   const images = sourceImages.length ? sourceImages : localWatchImages(id, data, record);
-  const specs = specGroups(data.specs ?? data.specifications ?? data.attributes);
-  const includedRaw = data.included ?? data.whats_included ?? data.set_contents;
-  const included = strings(includedRaw).length
-    ? strings(includedRaw)
-    : [record.accessories ? `Set: ${englishSet(record.accessories)}` : ""].filter(Boolean);
-  const rawTags = strings(data.tags).map((tag) => tag.toUpperCase());
-  const tags = Array.from(new Set(["PRE-OWNED", ...rawTags]));
-  const { collection, collectionLabel } = collectionOf(data, category);
-  const edition = number(data.edition);
-  const year = number(data.year) ?? number(record.year) ?? 0;
-  const condition = englishCondition(text(data.condition) || record.condition || "");
-  const setLabel = englishSet(text(data.set_label ?? data.set) || record.accessories || "");
   const ref = text(data.reference ?? data.ref) || record.reference || text(data.sku) || id.toUpperCase();
-  const caseSize = text(data.case_size) || record.casesize || "";
-  const movement = text(data.movement) || record.movement || "";
-  const movementLabel = /automatic|自动/i.test(movement) ? "AUTOMATIC" : /quartz|石英/i.test(movement) ? "QUARTZ" : "";
-  const specLabel = text(data.spec_label ?? data.spec) || [caseSize.toUpperCase(), movementLabel].filter(Boolean).join(" ");
-  const updated = text(data.updated_at ?? data.published_at ?? data.created_at);
+  const condition = englishCondition(text(data.condition) || record.condition || "") || "Pre-owned";
+  const setLabel =
+    englishSet(text(data.set_label ?? data.set) || record.accessories || "") ||
+    "Set confirmed on request";
+  const year = number(data.year) ?? number(record.year) ?? 0;
+  const family = familyFor(model);
+  const specs = specGroups(data.specs ?? data.specifications ?? data.attributes);
+  const derivedSpecs: SpecGroup[] = [];
+  const reference = [brand, model].filter(Boolean).join(" ");
+  if (reference || ref) {
+    derivedSpecs.push({
+      title: "REFERENCE",
+      items: [reference, `Reference ${ref}`].filter(Boolean),
+    });
+  }
+  const caseItems = [
+    diameter ? `Diameter ${diameter} mm` : "",
+    material,
+  ].filter(Boolean);
+  if (caseItems.length) derivedSpecs.push({ title: "CASE", items: caseItems });
+  derivedSpecs.push({
+    title: "CONDITION & SET",
+    items: [condition, year > 0 ? `Year ${year}` : "", setLabel].filter(Boolean),
+  });
+  const includedRaw = data.included ?? data.whats_included ?? data.set_contents;
+  const included = strings(includedRaw);
+  const rawTags = strings(data.tags).map((tag) => tag.toUpperCase());
+  const tags = Array.from(
+    new Set(
+      [
+        "PRE-OWNED",
+        brand ? brand.toUpperCase() : "",
+        ...(model ? model.split(/\s+/).filter((word) => /[A-Za-z]/.test(word)).map((word) => word.replace(/[^A-Za-z0-9-]/g, "").toUpperCase()) : []),
+        material ? material.toUpperCase() : "",
+        ...rawTags,
+      ].filter(Boolean),
+    ),
+  );
+  const specLabel =
+    text(data.spec_label ?? data.spec) ||
+    [diameter ? `${diameter} MM` : "", material ? material.toUpperCase() : ""].filter(Boolean).join(" · ") ||
+    "PRE-OWNED";
+  const shortDescription =
+    text(data.short_description) ||
+    `Pre-owned ${[brand, model].filter(Boolean).join(" ")}, reference ${ref}. Listed by OUDYN WATCHS in Hong Kong.`;
+  const description = [
+    `${[brand, model].filter(Boolean).join(" ")} (ref. ${ref}). ${condition}, sourced by OUDYN WATCHS in Hong Kong.`,
+    "Condition, set contents and any known faults are stated before payment; ask for current photographs. OUDYN is an independent reseller and is not affiliated with any watch manufacturer.",
+  ];
 
   return {
     id,
     slug: text(data.slug) || id,
     ref,
     name,
-    subtitle: text(data.subtitle ?? data.sub_name) || record.model || "",
+    brand,
+    subtitle: category === "accessories" ? "Accessory" : "",
     price,
     priceCny,
     snapshot: text(data.snapshot) || undefined,
     stock,
     currency: "USD",
-    edition: edition ?? null,
-    editionLabel:
-      text(data.edition_label) ||
-      (stock > 0 ? `${stock} in stock` : "Sold out"),
-    collection,
-    collectionLabel,
+    edition: null,
+    editionLabel: stock > 0 ? `${stock} in stock` : "Sold out",
+    collection: family.handle,
+    collectionLabel: family.title,
     category,
     tags,
     specLabel,
     condition,
     year,
     setLabel,
-    shortDescription: text(data.short_description) || description[0] || "",
+    shortDescription,
     description,
-    specs,
+    specs: specs.length ? [...derivedSpecs, ...specs] : derivedSpecs,
     views: [],
     images,
     sourceImage: sourceImages[0],
@@ -317,10 +333,12 @@ function toProduct(entry: SourceEntry): Product | null {
     isNew: bool(data.is_new),
     featured: bool(data.featured),
     soldOut: stock <= 0,
-    releasedAt: year ? `${year}-01-01T00:00:00.000Z` : updated || new Date(0).toISOString(),
+    releasedAt: (() => {
+      const updated = text(data.updated_at ?? data.published_at ?? data.created_at);
+      return updated || new Date(0).toISOString();
+    })(),
   };
 }
-
 type GatewayProduct = {
   id?: unknown;
   slug?: unknown;
@@ -363,6 +381,11 @@ function fromGateway(item: GatewayProduct): SourceEntry {
       cover_image: item.coverImage,
     },
   };
+}
+
+/** The client caches gateway items in the browser; both sides map them the same way. */
+export function productFromGatewayItem(item: GatewayProduct): Product | null {
+  return toProduct(fromGateway(item));
 }
 
 function gatewayProductsUrl(): URL {
@@ -442,9 +465,41 @@ export function clearCatalogCache() {
 }
 
 
-import collectionData from "./data/collections.json";
+/**
+ * Families are derived from the live catalogue, so an empty or retired family
+ * simply stops appearing instead of being hard-coded in the storefront.
+ */
+export function familiesFrom(products: Product[]): CollectionWithCount[] {
+  const buckets = new Map<string, { family: Collection; products: Product[] }>();
 
-export const collectionCatalog = collectionData;
+  for (const product of products) {
+    if (product.soldOut) continue;
+    const family = familyFor(product.collectionLabel || product.name);
+    const bucket = buckets.get(product.collection) ?? {
+      family: {
+        handle: product.collection,
+        title: product.collectionLabel || family.title,
+        statement: family.statement,
+        description: family.description,
+        previewSlug: product.slug,
+        previewView: "front",
+      },
+      products: [],
+    };
+    bucket.products.push(product);
+    if (!bucket.family.previewSlug) bucket.family.previewSlug = product.slug;
+    buckets.set(product.collection, bucket);
+  }
+
+  return [...buckets.values()]
+    .map(({ family, products: members }) => ({
+      ...family,
+      count: members.length,
+    }))
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+}
+
+export const collectionCatalog: Collection[] = [];
 
 
 export function listProducts(products: Product[], url: URL) {
@@ -489,18 +544,17 @@ export function facetsFor(products: Product[]) {
     product.tags.forEach((tag) => tags.set(tag, (tags.get(tag) ?? 0) + 1));
   });
   return {
-    collections: collectionData.map((collection) => ({
-      handle: collection.handle as CollectionHandle,
+    collections: familiesFrom(products).map((collection) => ({
+      handle: collection.handle,
       title: collection.title,
-      count: products.filter((product) => product.collection === collection.handle && !product.soldOut).length,
+      count: collection.count,
     })),
-    tags: Array.from(tags.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value)),
+    tags: Array.from(tags.entries())
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
   };
 }
 
 export function collectionsWithCount(products: Product[]) {
-  return collectionData.map((collection) => ({
-    ...collection,
-    count: products.filter((product) => product.collection === collection.handle && !product.soldOut).length,
-  }));
+  return familiesFrom(products);
 }

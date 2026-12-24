@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           body: [
             "The contact form collects your name, email, subject, message and an optional reference number. If you send an availability enquiry or submit checkout details, we also receive the references you selected and the email you write from.",
             "The cart and wishlist are stored in your browser's local storage. The cart is sent to us when you start checkout.",
-            "Card details are entered on the payment provider’s secure page and are not received or stored by OUDYN. We receive the order, delivery details and payment status from the gateway so we can confirm the watch and dispatch. We do not create customer accounts.",
+            "This site never asks for card details. We receive the order request, the delivery details you enter and the email address you write from, so we can confirm the watch, the total and how to pay. Payment is arranged by email. We do not create customer accounts.",
           ],
         },
         {
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           title: "Storage and sharing",
           body: [
             "Enquiries submitted through the site are stored in Cloudflare KV and are accessible to the people who answer the inbox. We do not sell personal data.",
-            "We share data only with service providers needed to host the site or complete a sale, including the payment gateway and its email provider, and only to the extent required.",
+            "We share data only with the services needed to host this site and answer a sale: the catalogue gateway that stores the order request and the email service that delivers the confirmation. Nothing is sold or shared for advertising.",
           ],
         },
         {

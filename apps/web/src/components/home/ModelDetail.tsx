@@ -43,7 +43,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
         </div>
 
         <div className={styles.stage}>
-          <Link href={`/products/${product.slug}`} className={styles.stageLink} aria-label={`View ${product.name}`}>
+          <Link href={`/watches/${product.slug}`} className={styles.stageLink} aria-label={`View ${product.name}`}>
             <div className={styles.visual}>
               <Image
                 key={product.slug}
@@ -67,7 +67,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
           <p className={styles.price}>{formatPrice(product.price)}</p>
           <p className={styles.edition}>{product.editionLabel}</p>
 
-          <Link href={`/products/${product.slug}`} className={styles.viewLink}>
+          <Link href={`/watches/${product.slug}`} className={styles.viewLink}>
             Open reference file <span aria-hidden="true">→</span>
           </Link>
 

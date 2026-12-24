@@ -34,7 +34,7 @@ export default function AuthenticationPage() {
         {
           title: "Photographs",
           body: [
-            "Some listing images are placeholders and are labelled as such. Current photographs of the exact watch are supplied on request before payment.",
+            "A listing image may show the reference rather than the exact watch. Current photographs of the exact watch are supplied on request before payment.",
           ],
         },
         {

@@ -48,7 +48,7 @@ export function CartDrawer() {
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>Your cart is empty.</p>
             <p className={styles.emptyText}>Pieces are made in limited numbers. When they are gone, they join the archive.</p>
-            <Link href="/products" className={styles.emptyLink} onClick={closeCart}>
+            <Link href="/watches" className={styles.emptyLink} onClick={closeCart}>
               Browse the collection
             </Link>
           </div>
@@ -69,7 +69,7 @@ export function CartDrawer() {
                   <div className={styles.lineInfo}>
                     <div className={styles.lineTop}>
                       <div>
-                        <Link href={`/products/${line.slug}`} className={styles.lineName} onClick={closeCart}>
+                        <Link href={`/watches/${line.slug}`} className={styles.lineName} onClick={closeCart}>
                           {line.name}
                         </Link>
                         <p className={styles.lineMeta}>{line.specLabel}</p>
@@ -111,9 +111,9 @@ export function CartDrawer() {
                 <span className="mono">Subtotal</span>
                 <span className={styles.total}>{formatPrice(subtotal)}</span>
               </div>
-              <p className={styles.note}>Shipping and import taxes are confirmed before payment. Payment is completed on the provider’s secure page.</p>
+              <p className={styles.note}>Shipping and import taxes are confirmed by email before payment. Nothing is charged on this site.</p>
               <Link href="/checkout" className={styles.checkout} onClick={closeCart}>
-                Continue to checkout
+                Request this order
               </Link>
               <Link href="/cart" className={styles.continue} onClick={closeCart}>
                 View bag

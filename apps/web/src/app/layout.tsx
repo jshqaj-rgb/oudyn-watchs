@@ -72,8 +72,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           OWN-WORLD: Six greys + lume dot; Helvetica Neue body, JetBrains Mono data; full-bleed photography, white pill navigation, 1px rules, 4px panels.
           STORY: See the watch described as it is, with condition and set contents stated.
           FIRST VIEWPORT: A Rolex atmosphere photograph, a plain dealer statement and a white studio card; no invented manufacture.
-          FORM: Reference-led UNIMATIC grammar adapted to a Hong Kong dealer. Evidence over ornament.
-          FINISH: Photos are placeholders until the studio shoot; every reference carries condition, year and set contents.
+          FORM: Reference-led, catalogue-first grammar for a pre-owned dealer. Evidence over ornament.
+          FINISH: Listing images come from the live catalogue; every reference carries condition, year and set contents.
         */}
         <StoreProvider>
           <a className="skipLink" href="#main">

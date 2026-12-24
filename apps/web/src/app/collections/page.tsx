@@ -5,7 +5,7 @@ import { getCollections, getProducts } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Collections",
-  description: "Four families, one drawing standard. The OUDYN collection index.",
+  description: "Pre-owned references grouped by family — every watch currently listed by OUDYN WATCHS.",
 };
 
 export default async function CollectionsPage() {
@@ -21,7 +21,7 @@ export default async function CollectionsPage() {
       <div className="container">
         <PageHeader
           title="Collections"
-          intro="The catalogue is grouped by type to make browsing easier. These are browsing groups, not manufacturer collections."
+          intro="Every reference in stock, grouped by the model family it belongs to. Counts come from the live catalogue; a family disappears when nothing in it is available."
           meta={
             <>
               <span>{collections.length} families</span>

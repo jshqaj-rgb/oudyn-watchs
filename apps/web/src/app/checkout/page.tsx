@@ -3,9 +3,9 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { CheckoutView } from "@/components/store/CheckoutView";
 
 export const metadata: Metadata = {
-  title: "Secure checkout",
+  title: "Order request",
   description:
-    "Complete your OUDYN order. Payment is handled by our payment provider; order details are confirmed by email.",
+    "Send OUDYN your delivery details and the reference you want. Nothing is charged on this site; availability, the final total and payment instructions follow by email.",
 };
 
 export default function CheckoutPage() {
@@ -13,11 +13,11 @@ export default function CheckoutPage() {
     <main id="main">
       <div className="container">
         <PageHeader
-          title="Secure checkout"
-          intro="Complete delivery details and pay on the provider’s secure page. We confirm the watch, insured shipping and the final USD total by email."
+          title="Order request"
+          intro="Complete your delivery details and submit the order request. We confirm the watch, insured shipping and the final USD total by email; nothing is charged on this site."
           meta={
             <>
-              <span>Card payment</span>
+              <span>No online payment</span>
               <span>USD</span>
             </>
           }

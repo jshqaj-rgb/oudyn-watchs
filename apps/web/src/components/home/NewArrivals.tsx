@@ -42,7 +42,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
             <h2 id="new-arrivals-title" className={styles.title}>
               Latest acquisitions
             </h2>
-            <p className={styles.note}>Newly sourced pre-owned references. Placeholder images are labelled; ask for current photographs before paying.</p>
+            <p className={styles.note}>Newly sourced pre-owned references from the live catalogue. Ask for current photographs before paying.</p>
           </div>
           <div className={styles.actions}>
             <span className={styles.count}>{String(products.length).padStart(2, "0")} references</span>
@@ -71,7 +71,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className={styles.card} />
           ))}
-          <Link href="/products?sort=newest" className={styles.endCard}>
+          <Link href="/watches?sort=newest" className={styles.endCard}>
             <span className={styles.endLabel}>All acquisitions</span>
             <span className={styles.endArrow} aria-hidden="true">→</span>
           </Link>

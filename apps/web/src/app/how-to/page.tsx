@@ -19,8 +19,8 @@ const STEPS = [
   },
   {
     name: "Ask for current photographs",
-    text: "Some listings use a labelled placeholder image. Ask for current photographs of the actual watch, including the case sides, lugs, dial, bracelet or strap, caseback and any marks.",
-    note: "We do not describe a watch as photographed if the image is a placeholder.",
+    text: "Listing photographs are supplied for the reference. Ask for current photographs of the actual watch before you commit: case sides, lugs, dial, bracelet or strap, caseback and any marks.",
+    note: "We do not describe a watch as photographed unless the photographs show that watch.",
   },
   {
     name: "Confirm condition and set contents",
@@ -30,11 +30,11 @@ const STEPS = [
   {
     name: "Confirm the final total",
     text: "Before paying, confirm the USD price, shipping cost, insurance, estimated lead time and any import taxes or duties for your destination. The final total is confirmed in writing.",
-    note: "Enter your delivery details and continue to the provider’s secure page. The gateway checks availability and the total before payment.",
+    note: "The checkout page collects your details and sends an order request. Nothing is charged on this website.",
   },
   {
     name: "Pay and arrange delivery",
-    text: "We confirm the carrier, insurance and shipping cost before dispatch. Payment is completed on the provider’s secure page.",
+    text: "We reply by email with the confirmed total and payment instructions, then confirm the carrier, insurance and shipping cost before dispatch.",
     note: "Keep the reference number in every message so the same desk can follow the sale.",
   },
   {
@@ -65,7 +65,7 @@ export default function HowToPage() {
     <ContentPage
       eyebrow="How to buy"
       title="A slower way to buy a watch."
-      intro="Six steps from a reference number to a watch on your wrist. No online checkout, no pressure to decide before the facts are clear."
+      intro="Six steps from a reference number to a watch on your wrist. Nothing is charged on this website; every order is confirmed by email before payment."
       sections={[]}
       dark
       lastUpdated={SITE.lastUpdated}
@@ -86,7 +86,7 @@ export default function HowToPage() {
 
       <div className={styles.end}>
         <p>Ready to look at a specific watch?</p>
-        <a href="/products/">Browse current references →</a>
+        <a href="/watches/">Browse current references →</a>
       </div>
     </ContentPage>
   );

@@ -7,14 +7,6 @@ import { HeartIcon } from "@/components/visual/Icons";
 import { CaseDrawing } from "./CaseDrawing";
 import styles from "./ProductSpecs.module.css";
 
-const COLLECTION_LABEL: Record<string, string> = {
-  classic: "Classic",
-  toolwatches: "Toolwatches",
-  collaborations: "Collaborations",
-  "limited-edition": "Limited edition",
-  accessories: "Accessories",
-};
-
 function findValue(product: Product, group: string, pattern: RegExp) {
   const block = product.specs.find((spec) => spec.title.toUpperCase() === group);
   const item = block?.items.find((value) => pattern.test(value));
@@ -25,7 +17,7 @@ export function ProductSpecs({ product }: { product: Product }) {
   const { toggleWishlist, isWishlisted, hydrated } = useStore();
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const wished = isWishlisted(product.slug);
-  const collection = product.collectionLabel ?? COLLECTION_LABEL[product.collection] ?? "Pre-owned";
+  const collection = product.collectionLabel || "Pre-owned";
 
   const diameter =
     product.specLabel.match(/(\d+(?:\.\d+)?)\s*mm/i)?.[1] ??
@@ -44,7 +36,7 @@ export function ProductSpecs({ product }: { product: Product }) {
     { value: product.stock > 0 ? String(product.stock) : "0", label: "available" },
     { value: product.condition, label: "condition" },
     { value: product.year > 0 ? String(product.year) : "", label: "year" },
-    { value: product.setLabel, label: "set" },
+    { value: product.setLabel !== "Set confirmed on request" ? product.setLabel : "", label: "set" },
     { value: diameter ? `${diameter}mm` : "", label: "case diameter" },
     { value: movement, label: "movement" },
     { value: water, label: "water resistant" },

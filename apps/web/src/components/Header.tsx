@@ -9,7 +9,7 @@ import styles from "./Header.module.css";
 
 const NAV = [
   { href: "/watches?sort=newest", label: "New in" },
-  { href: "/products", label: "Watches" },
+  { href: "/watches", label: "Watches" },
   { href: "/sell", label: "Sell" },
   { href: "/about", label: "Our world" },
   { href: "/contact", label: "Contact" },
@@ -25,7 +25,7 @@ export function Header() {
 
   const darkHero =
     pathname === "/" ||
-    pathname === "/products" || pathname === "/watches" ||
+    pathname === "/watches" ||
     pathname === "/about" ||
     pathname === "/contact" ||
     pathname === "/sell" ||

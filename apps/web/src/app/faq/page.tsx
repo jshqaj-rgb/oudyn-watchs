@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: "Is the watch in the photograph the watch I receive?",
-    a: "Not always. Some listing images are labelled placeholders because we do not yet have photographs of that exact piece. Ask for current photographs before paying; the written description and condition report take precedence.",
+    a: "Not always. A listing photograph may show the reference rather than the exact piece. Ask for current photographs of the watch before paying; the written description and condition report take precedence.",
   },
   {
     q: "Do watches come with box and papers?",

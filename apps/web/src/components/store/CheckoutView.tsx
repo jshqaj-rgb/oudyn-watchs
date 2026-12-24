@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPrice } from "@/lib/price";
-import { getShop, notifyOrder, ShopSdkError, type ShopPaymentMethods } from "@/lib/shop";
+import { getShop, notifyOrder, ShopSdkError } from "@/lib/shop";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -29,14 +29,6 @@ const COUNTRIES = [
   "United Arab Emirates",
 ];
 
-type Placed = {
-  orderNo: string;
-  total: number;
-  email: string;
-  payment: "failed";
-  message: string;
-};
-
 type ManualOrder = {
   orderNo: string;
   total: number;
@@ -63,36 +55,18 @@ export function CheckoutView() {
     postalCode: "",
     country: "Hong Kong",
   });
-  const [methods, setMethods] = useState<ShopPaymentMethods | null>(null);
-  const [methodsError, setMethodsError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<Placed | null>(null);
   const [manual, setManual] = useState<ManualOrder | null>(null);
   const [resending, setResending] = useState(false);
   const [resendNotice, setResendNotice] = useState("");
   const confirmationRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    getShop()
-      .then((shop) => shop.payments.methods())
-      .then((result) => {
-        if (!cancelled) setMethods(result);
-      })
-      .catch((cause) => {
-        if (!cancelled) setMethodsError(messageOf(cause));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!placed) return;
+    if (!manual) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     confirmationRef.current?.focus({ preventScroll: true });
-  }, [placed]);
+  }, [manual]);
 
   if (!hydrated) return <p className={styles.status}>Reading the bag…</p>;
 
@@ -100,17 +74,17 @@ export function CheckoutView() {
     return (
       <div className={styles.modalBackdrop}>
         <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="manual-title">
-          <p className={styles.confirmLabel}>Order created</p>
-          <h2 id="manual-title" className={styles.confirmTitle}>
-            Check your email to pay.
+          <p className={styles.confirmLabel}>Order request received</p>
+          <h2 ref={confirmationRef} tabIndex={-1} id="manual-title" className={styles.confirmTitle}>
+            Check your email.
           </h2>
           <p className={styles.emptyText}>
-            Payment for order <strong>{manual.orderNo}</strong> is arranged by email.
+            We have logged request <strong>{manual.orderNo}</strong>. Nothing has been charged.
           </p>
           <ol className={styles.manualSteps}>
-            <li>We will email a secure payment link to <strong>{manual.email}</strong>.</li>
-            <li>Complete payment using the link in that email.</li>
-            <li>We dispatch within one business day after payment clears.</li>
+            <li>A copy of this request is sent to <strong>{manual.email}</strong>.</li>
+            <li>We confirm availability, the final USD total and how to pay by email.</li>
+            <li>Dispatch follows once payment is agreed and received.</li>
           </ol>
           {manual.notice ? <p className={styles.error}>{manual.notice}</p> : null}
           {resendNotice ? <p className={styles.payNote}>{resendNotice}</p> : null}
@@ -146,46 +120,12 @@ export function CheckoutView() {
     );
   }
 
-  if (placed) {
-    return (
-      <div className={styles.confirmation}>
-        <p className={styles.confirmLabel}>Order created</p>
-        <h2 ref={confirmationRef} tabIndex={-1} className={styles.confirmTitle}>
-          Payment could not start.
-        </h2>
-        <p className={styles.emptyText}>{placed.message}</p>
-        <dl className={styles.confirmRows}>
-          <div>
-            <dt>Order number</dt>
-            <dd>{placed.orderNo}</dd>
-          </div>
-          <div>
-            <dt>Order total</dt>
-            <dd>{formatPrice(placed.total)}</dd>
-          </div>
-          <div>
-            <dt>Confirmation email</dt>
-            <dd>{placed.email}</dd>
-          </div>
-        </dl>
-        <div className={styles.confirmActions}>
-          <Link href="/products" className={styles.continue}>
-            Back to watches
-          </Link>
-          <a href="mailto:studio@oudyn.com" className={styles.textLink}>
-            studio@oudyn.com
-          </a>
-        </div>
-      </div>
-    );
-  }
-
   if (cart.length === 0) {
     return (
       <div className={styles.empty}>
         <p className={styles.emptyTitle}>Your bag is empty.</p>
-        <p className={styles.emptyText}>Choose a watch first; delivery and payment come next.</p>
-        <Link href="/products" className={styles.continue}>
+        <p className={styles.emptyText}>Choose a watch first; delivery and confirmation come next.</p>
+        <Link href="/watches" className={styles.continue}>
           Browse watches
         </Link>
       </div>
@@ -210,8 +150,6 @@ export function CheckoutView() {
 
     try {
       const shop = await getShop();
-      const liveMethods = methods ?? (await shop.payments.methods());
-      setMethods(liveMethods);
       const idempotencyKey = crypto.randomUUID();
 
       const buildLines = async () => {
@@ -265,27 +203,19 @@ export function CheckoutView() {
 
       if (!order?.orderNo) throw new Error("The order was created without an order number.");
 
-      if (liveMethods.providers.length === 0) {
-        clearCart();
-        let notice = "";
-        try {
-          await notifyOrder(order.orderNo);
-        } catch (cause) {
-          notice = `The order email could not be sent yet: ${messageOf(cause)}. Use “Resend email”.`;
-        }
-        setManual({
-          orderNo: order.orderNo,
-          total: Number(order.totalAmountUsd ?? subtotal),
-          email: form.email,
-          notice,
-        });
-        return;
-      }
-
-      const session = await shop.payments.pay(order.orderNo, liveMethods.providers[0].provider);
-      if (!session.checkoutUrl) throw new Error("The payment page could not be opened.");
       clearCart();
-      window.location.assign(session.checkoutUrl);
+      let notice = "";
+      try {
+        await notifyOrder(order.orderNo);
+      } catch (cause) {
+        notice = `The order email could not be sent yet: ${messageOf(cause)}. Use “Resend email”.`;
+      }
+      setManual({
+        orderNo: order.orderNo,
+        total: Number(order.totalAmountUsd ?? subtotal),
+        email: form.email,
+        notice,
+      });
     } catch (cause) {
       setError(messageOf(cause));
     } finally {
@@ -293,17 +223,14 @@ export function CheckoutView() {
     }
   };
 
-  const hasPayment = methods ? methods.providers.length > 0 : true;
-
   return (
     <div className={styles.layout}>
       <form className={styles.form} onSubmit={submit}>
         <section className={styles.block}>
           <p className={styles.blockTitle}>Payment and delivery</p>
           <p className={styles.paymentNote}>
-            {hasPayment
-              ? "Complete delivery details, then pay on the provider’s secure page. We confirm the watch and send the order details by email."
-              : "Complete delivery details and place the order. We will email a secure payment link after confirming the watch and delivery cost."}
+            Complete your delivery details and send the request. We confirm the watch, the
+            total and how to pay by email; nothing is charged on this site.
           </p>
 
           <div className={styles.fields}>
@@ -341,23 +268,17 @@ export function CheckoutView() {
 
           <div className={styles.payBox}>
             <div className={styles.payHead}>
-              <span>{hasPayment ? "Online payment" : "Order by email"}</span>
-              <span>{hasPayment ? "Secure provider page" : "No payment online"}</span>
+              <span>Order request</span>
+              <span>No payment online</span>
             </div>
             <button className={styles.submit} type="submit" disabled={submitting}>
-              {submitting
-                ? "Creating your order…"
-                : hasPayment
-                  ? `Pay online — ${formatPrice(subtotal)}`
-                  : "Place order request"}
+              {submitting ? "Sending your request…" : "Send order request"}
             </button>
             <p className={styles.payNote}>
-              {hasPayment
-                ? "Pay by card or a local payment method on the provider’s secure page. OUDYN does not receive or store your card details."
-                : "No payment is taken online. We email a secure payment link after confirming availability and delivery."}
+              Nothing is charged here. We reply from studio@oudyn.com with availability, the
+              final total and payment instructions.
             </p>
           </div>
-          {methodsError ? <p className={styles.error}>Payment check failed: {methodsError}</p> : null}
           <p className={styles.terms}>
             By continuing you agree to the <Link href="/terms">terms</Link> and confirm you have
             read the <Link href="/shipping">shipping and returns</Link> page. The amount below
@@ -394,9 +315,9 @@ export function CheckoutView() {
           <div className={styles.grand}><dt>Watch total</dt><dd>{formatPrice(subtotal)}</dd></div>
         </dl>
         <p className={styles.summaryNote}>
-          USD. {hasPayment ? "Payment is taken on the provider’s secure page." : "No payment is taken online."} Insured shipping, duties and any bank fees are confirmed before dispatch.
+          USD. No payment is taken on this site; payment is arranged by email. Insured shipping, duties and any bank fees are confirmed before dispatch.
         </p>
-        <Link href="/products" className={styles.continue}>Add another watch</Link>
+        <Link href="/watches" className={styles.continue}>Add another watch</Link>
       </aside>
     </div>
   );

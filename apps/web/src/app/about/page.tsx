@@ -52,10 +52,10 @@ export default function AboutPage() {
               </p>
               <p>
                 The catalogue is deliberately short. We list the reference, year, condition and what
-                comes with the watch. If a photograph is a placeholder, it is labelled as one. If a
+                comes with the watch. If a photograph shows the reference rather than the exact piece, we say so. If a
                 fact cannot be verified, we say so instead of filling the gap with a story.
               </p>
-              <Link className={styles.introLink} href="/products">
+              <Link className={styles.introLink} href="/watches">
                 See what is available <span aria-hidden="true">→</span>
               </Link>
             </div>

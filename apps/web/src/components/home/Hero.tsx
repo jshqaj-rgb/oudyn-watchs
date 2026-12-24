@@ -8,7 +8,7 @@ export function Hero() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <Image
         src="/images/rolex/rolex-dark.jpg"
-        alt="Placeholder atmosphere photograph of a dive watch on dark coffee beans"
+        alt=""
         fill
         priority
         sizes="100vw"
@@ -28,7 +28,7 @@ export function Hero() {
           </p>
 
           <div className={styles.actions}>
-            <Link href="/products" className={styles.primary}>
+            <Link href="/watches" className={styles.primary}>
               Shop the collection <span aria-hidden="true">→</span>
             </Link>
             <Link href="/sell" className={styles.secondary}>

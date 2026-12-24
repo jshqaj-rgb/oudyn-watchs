@@ -12,7 +12,7 @@ export default function NotFound() {
           current catalog is under watches.
         </p>
         <div className={styles.links}>
-          <Link href="/products">Watches</Link>
+          <Link href="/watches">Watches</Link>
           <Link href="/archive">Archive</Link>
           <Link href="/collections">Collections</Link>
         </div>

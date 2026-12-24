@@ -44,14 +44,12 @@ export default async function ProductPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const pool = await getProducts({ limit: 24, sort: "featured" });
+  const pool = await getProducts({ limit: 100, sort: "featured" });
+  const candidates = pool.items.filter((item) => item.slug !== product.slug);
   const related = [
-    ...pool.items.filter(
-      (item) => item.slug !== product.slug && item.collection === product.collection,
-    ),
-    ...pool.items.filter(
-      (item) => item.slug !== product.slug && item.collection !== product.collection,
-    ),
+    ...candidates.filter((item) => item.collection === product.collection),
+    ...candidates.filter((item) => item.brand === product.brand),
+    ...candidates,
   ]
     .filter(
       (item, index, list) => list.findIndex((entry) => entry.slug === item.slug) === index,
@@ -68,7 +66,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     sku: product.id,
     image: product.images.map((src) => (/^https?:/i.test(src) ? src : `${base}${src}`)),
     itemCondition: "https://schema.org/UsedCondition",
-    brand: /劳力士|rolex/i.test(product.name) ? { "@type": "Brand", name: "Rolex" } : undefined,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
     offers: {
       "@type": "Offer",
       url: productUrl,
@@ -80,10 +78,12 @@ export default async function ProductPage({ params }: { params: Params }) {
       seller: { "@type": "Organization", name: "OUDYN WATCHS", url: `${base}/` },
     },
     additionalProperty: [
-      { "@type": "PropertyValue", name: "Year", value: product.year },
+      product.year > 0
+        ? { "@type": "PropertyValue", name: "Year", value: product.year }
+        : null,
       { "@type": "PropertyValue", name: "Condition", value: product.condition },
       { "@type": "PropertyValue", name: "Set", value: product.setLabel },
-    ],
+    ].filter(Boolean),
   };
 
   return (
@@ -136,14 +136,10 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className={styles.relatedInner}>
             <div className={styles.relatedHead}>
               <h2 id="related-title" className={styles.relatedTitle}>
-                You may also like
+                Other references
               </h2>
-              <span className={styles.relatedCount}>{related.length}/4</span>
-              <Link href="/products" className={styles.relatedLink}>
+              <Link href="/watches" className={styles.relatedLink}>
                 View all
-              </Link>
-              <Link href="/products" className={styles.relatedNext} aria-label="All watches">
-                Next
               </Link>
             </div>
             <div className={styles.relatedGrid}>

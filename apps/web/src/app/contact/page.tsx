@@ -83,7 +83,7 @@ export default function ContactPage() {
               number if you have it.
             </p>
             <p className={styles.small}>
-              {SITE.independence} We do not offer online payment or instant checkout.
+              {SITE.independence} Orders are submitted here as a request and confirmed by email; no card details are collected on this site.
             </p>
           </div>
           <ContactForm />

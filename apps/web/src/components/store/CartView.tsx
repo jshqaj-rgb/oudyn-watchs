@@ -16,7 +16,7 @@ export function CartView() {
     return (
       <div className={styles.empty}>
         <p className={styles.emptyTitle}>Your bag is empty.</p>
-        <Link href="/products" className={styles.button}>Browse watches</Link>
+        <Link href="/watches" className={styles.button}>Browse watches</Link>
       </div>
     );
   }
@@ -30,7 +30,7 @@ export function CartView() {
               <Image src={line.image ?? "/images/placeholder-watch.svg"} alt="" fill sizes="96px" className={styles.image} />
             </span>
             <span className={styles.body}>
-              <Link href={`/products/${line.slug}`} className={styles.name}>{line.name}</Link>
+              <Link href={`/watches/${line.slug}`} className={styles.name}>{line.name}</Link>
               <span className={styles.meta}>{line.ref}{line.addOnLabel ? ` · ${line.addOnLabel}` : ""}</span>
               <span className={styles.controls}>
                 <button type="button" onClick={() => setQuantity(line.key, line.quantity - 1)} aria-label="Decrease quantity">−</button>
@@ -50,7 +50,7 @@ export function CartView() {
           <div><dt>Shipping and insurance</dt><dd>Quoted separately</dd></div>
           <div className={styles.total}><dt>Watch total</dt><dd>{formatPrice(subtotal)}</dd></div>
         </dl>
-        <Link href="/checkout" className={styles.button}>Continue to checkout</Link>
+        <Link href="/checkout" className={styles.button}>Request this order</Link>
         <p className={styles.note}>No payment is taken until the order and delivery cost are confirmed.</p>
       </aside>
     </div>

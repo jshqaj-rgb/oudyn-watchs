@@ -11,14 +11,6 @@ import { CartIcon, ChevronDownIcon, HeartIcon } from "@/components/visual/Icons"
 import { ProductAdvisors } from "./ProductAdvisors";
 import styles from "./ProductPurchase.module.css";
 
-const COLLECTION_LABEL: Record<string, string> = {
-  classic: "Classic",
-  toolwatches: "Toolwatches",
-  collaborations: "Collaborations",
-  "limited-edition": "Limited edition",
-  accessories: "Accessories",
-};
-
 export function ProductPurchase({ product }: { product: Product }) {
   const { addToCart, toggleWishlist, isWishlisted, hydrated } = useStore();
   const [addOnId, setAddOnId] = useState("");
@@ -31,9 +23,13 @@ export function ProductPurchase({ product }: { product: Product }) {
     product.addOns.find((addon) => addon.id === addOnId) ?? null;
   const total = product.price + (selected?.priceDelta ?? 0);
   const optionCount = product.addOns.length + 1;
-  const collection = product.collectionLabel ?? COLLECTION_LABEL[product.collection] ?? "Pre-owned";
+  const collection = product.collectionLabel || "Pre-owned";
   const available = product.stock > 0 && !product.soldOut;
-  const descriptor = [product.condition, product.year > 0 ? String(product.year) : "", product.setLabel]
+  const descriptor = [
+    available ? "In stock" : "Sold out",
+    product.condition,
+    product.setLabel !== "Set confirmed on request" ? product.setLabel : "",
+  ]
     .filter(Boolean)
     .join(" · ");
   const wished = isWishlisted(product.slug);
@@ -175,7 +171,7 @@ export function ProductPurchase({ product }: { product: Product }) {
 
         <div className={styles.assurance}>
           <p>Every watch is inspected for authenticity before it is listed.</p>
-          <p>Complete payment on the provider’s secure page.</p>
+          <p>Orders are confirmed by email before payment.</p>
           <p>14-day money-back guarantee from delivery; see Shipping &amp; Returns.</p>
           <p>Warranty terms, if any, are confirmed in writing before dispatch.</p>
         </div>

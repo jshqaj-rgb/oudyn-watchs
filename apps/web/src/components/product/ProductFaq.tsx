@@ -23,12 +23,12 @@ const QUESTIONS = [
   {
     question: "What is included with the watch?",
     answer:
-      "The listing states whether it is a full set, box and papers, or watch only. A condition report is supplied. Any warranty is only valid if it is stated in writing for that specific watch. Additional straps, tools or pouches are listed explicitly.",
+      "The listing states what accompanies the watch, or that the set contents are confirmed on request. A condition report is supplied. Any warranty is only valid if it is stated in writing for that specific watch. Additional straps, tools or pouches are listed explicitly.",
   },
   {
     question: "Can I return the watch?",
     answer:
-      "You may return the watch within 14 days of delivery for a full refund of the purchase price, without giving a reason. Contact studio@oudyn.com before sending it back so we can confirm the return address and insurance. Statutory rights are unaffected.",
+      "You may return the watch within 14 days of delivery for a full refund of the purchase price, without giving a reason. Write to studio@oudyn.com before sending it back so we can confirm the return address and insurance. Statutory rights are unaffected.",
   },
   {
     question: "How is the watch shipped?",
@@ -79,7 +79,7 @@ export function ProductFaq() {
         <div className={styles.media}>
           <Image
             src="/images/rolex/rolex-wrist.jpg"
-            alt="Placeholder photograph of a watch worn on the wrist"
+            alt="A pre-owned luxury watch on the wrist"
             fill
             sizes="(max-width: 1023px) 100vw, 22vw"
             className={styles.image}

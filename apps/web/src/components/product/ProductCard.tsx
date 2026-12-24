@@ -1,20 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ArchiveItem, CollectionHandle, Product } from "@oudyn/contracts";
+import type { ArchiveItem, Product } from "@oudyn/contracts";
 
 import { formatPrice } from "@/lib/price";
 import { isPlaceholderImage } from "@/lib/images";
 import styles from "./ProductCard.module.css";
 
 type CardProduct = Product | ArchiveItem;
-
-const COLLECTION_LABEL: Record<CollectionHandle, string> = {
-  classic: "Classic",
-  toolwatches: "Toolwatches",
-  collaborations: "Collaborations",
-  "limited-edition": "Numbered",
-  accessories: "Accessories",
-};
 
 function isArchive(product: CardProduct): product is ArchiveItem {
   return "archiveLabel" in product;
@@ -31,7 +23,7 @@ export function ProductCard({
 }) {
   const archived = isArchive(product);
   const image = product.images[0] ?? "/images/placeholder-watch.svg";
-  const collectionLabel = product.collectionLabel ?? COLLECTION_LABEL[product.collection];
+  const collectionLabel = product.collectionLabel ?? "";
 
   const inner = (
     <>
@@ -73,7 +65,7 @@ export function ProductCard({
   return (
     <article className={`${styles.card} ${className}`}>
       <Link
-        href={`/products/${product.slug}`}
+        href={`/watches/${product.slug}`}
         className={styles.link}
         aria-label={`${product.name}, ${formatPrice(product.price)}`}
       >
