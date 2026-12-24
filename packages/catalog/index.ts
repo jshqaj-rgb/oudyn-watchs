@@ -41,7 +41,10 @@ let cache: { at: number; items: Product[] } | null = null;
 const CACHE_MS = 60_000;
 
 export function configureCatalog(next: CatalogConfig) {
-  config = { ...config, ...next };
+  const defined = Object.fromEntries(
+    Object.entries(next).filter(([, value]) => value !== undefined),
+  ) as CatalogConfig;
+  config = { ...config, ...defined };
   cache = null;
 }
 
@@ -194,8 +197,8 @@ function addOns(value: unknown): ProductAddOn[] {
 }
 
 
-function englishCondition(value: string): string {
-  const v = value.trim();
+function englishCondition(value?: string): string {
+  const v = (value ?? "").trim();
   if (/99|全新|unworn/i.test(v)) return "Like new";
   if (/98|极好|excellent/i.test(v)) return "Excellent";
   if (/95|很好|very good/i.test(v)) return "Very good";
@@ -203,8 +206,8 @@ function englishCondition(value: string): string {
   return v;
 }
 
-function englishSet(value: string): string {
-  const v = value.trim();
+function englishSet(value?: string): string {
+  const v = (value ?? "").trim();
   if (/全套|full set/i.test(v)) return "Full set";
   if (/盒证|box.*paper/i.test(v)) return "Box & papers";
   if (/单表|watch only/i.test(v)) return "Watch only";
@@ -450,7 +453,7 @@ export function listProducts(products: Product[], url: URL) {
   const tag = url.searchParams.get("tag");
   const search = url.searchParams.get("search")?.trim().toLowerCase();
   const sort = url.searchParams.get("sort") ?? "featured";
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 24) || 24, 1), 48);
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 24) || 24, 1), 100);
   const cursor = Math.max(Number(url.searchParams.get("cursor") ?? 0) || 0, 0);
 
   let items = products.filter((product) => !product.soldOut);

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function CollectionsPage() {
   const [collections, catalog] = await Promise.all([
     getCollections(),
-    getProducts({ limit: 48 }),
+    getProducts({ limit: 100 }),
   ]);
 
   const total = collections.reduce((sum, collection) => sum + collection.count, 0);

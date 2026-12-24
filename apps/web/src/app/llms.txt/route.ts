@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oudyn.com").replace(/\/$/, "");
 
 export async function GET() {
-  const catalog = await getProducts({ limit: 48 });
+  const catalog = await getProducts({ limit: 100 });
   const watches = catalog.items.filter((item) => item.category === "watches");
 
   const lines = [

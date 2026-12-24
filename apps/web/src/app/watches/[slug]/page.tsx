@@ -15,7 +15,7 @@ import { formatPrice } from "@/lib/price";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const data = await getProducts({ limit: 48 });
+  const data = await getProducts({ limit: 100 });
   return data.items.map((product) => ({ slug: product.slug }));
 }
 

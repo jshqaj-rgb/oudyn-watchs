@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oudyn.com").replace(/\/$/, "");
   const [products, collections] = await Promise.all([
-    getProducts({ limit: 48 }),
+    getProducts({ limit: 100 }),
     getCollections(),
   ]);
 

@@ -14,6 +14,7 @@ type KV = {
 
 type Env = {
   SHOP_EDGE_SITE_KEY?: string;
+  NEXT_PUBLIC_SHOP_EDGE_SITE_KEY?: string;
   SHOP_EDGE_SITE_ORIGIN?: string;
   SHOP_EDGE_API_BASE?: string;
   OUDYN_KV?: KV;
@@ -34,7 +35,7 @@ function json(body: unknown, status = 200): Response {
 
 function setup(env: Env) {
   configureCatalog({
-    siteKey: env.SHOP_EDGE_SITE_KEY,
+    siteKey: env.SHOP_EDGE_SITE_KEY ?? env.NEXT_PUBLIC_SHOP_EDGE_SITE_KEY,
     siteOrigin: env.SHOP_EDGE_SITE_ORIGIN,
     apiUrl: env.SHOP_EDGE_API_BASE,
   });
@@ -124,9 +125,6 @@ export async function onRequest(context: Context): Promise<Response> {
 
     return json({ error: "Not found." }, 404);
   } catch (error) {
-    if (error instanceof ShopEdgeError) {
-      return json({ error: error.message, code: error.code }, error.status);
-    }
     return json(
       { error: error instanceof Error ? error.message : "The catalog is unavailable." },
       502,
