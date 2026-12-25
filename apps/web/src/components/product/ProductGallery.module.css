@@ -45,7 +45,7 @@
   border-radius: var(--radius-panel);
   background: rgba(255, 255, 255, 0.86);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -107,7 +107,7 @@
   border-radius: var(--radius-panel);
   background: rgba(255, 255, 255, 0.86);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0.04em;
   text-transform: uppercase;

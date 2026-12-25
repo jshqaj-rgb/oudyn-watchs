@@ -69,7 +69,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-white);
@@ -117,7 +117,7 @@
     top: 10px;
     left: 12px;
     right: 12px;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .bottom {
@@ -128,10 +128,10 @@
   }
 
   .name {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .arrow {
-    font-size: 11px;
+    font-size: 12px;
   }
 }

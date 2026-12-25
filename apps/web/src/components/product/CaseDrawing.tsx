@@ -30,21 +30,6 @@ export function CaseDrawing({
         <path d="M342 146h108v68H342z" strokeDasharray="1 5" />
       </g>
 
-      <g fill="#111" fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="8.5" letterSpacing="0.6">
-        <text x="98" y="330">{diameter.toUpperCase()}</text>
-        <text x="86" y="344">CASE DIAMETER</text>
-        <text x="66" y="172" transform="rotate(-90 66 172)">
-          {lugWidth.toUpperCase()}
-        </text>
-        <text x="430" y="330">{lugWidth.toUpperCase()}</text>
-        <text x="404" y="344">LUG WIDTH</text>
-        <text x="180" y="44" textAnchor="middle">
-          FRONT
-        </text>
-        <text x="384" y="116" textAnchor="middle">
-          PROFILE
-        </text>
-      </g>
 
       <g stroke="#111" strokeWidth="0.8">
         <path d="M96 300h168M96 296v8M264 296v8" />

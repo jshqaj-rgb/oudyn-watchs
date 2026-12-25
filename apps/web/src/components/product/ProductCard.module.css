@@ -31,7 +31,7 @@
   position: absolute;
   z-index: 2;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-graphite);
@@ -77,13 +77,13 @@
 .price {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .subtitle {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--color-graphite);
 }
@@ -98,7 +98,7 @@
 
 .meta {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-graphite);
@@ -129,7 +129,7 @@
   .spec,
   .collection {
     top: 9px;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .spec {
@@ -145,15 +145,15 @@
   }
 
   .price {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .subtitle {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .meta {
-    font-size: 7px;
+    font-size: 12px;
   }
 }
 
@@ -165,7 +165,7 @@
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.86);
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-graphite);

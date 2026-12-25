@@ -18,7 +18,7 @@
 
 .columnTitle {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -33,7 +33,7 @@
 }
 
 .link {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--color-black);
 }
@@ -57,7 +57,7 @@
 .legalLinks,
 .shipping > span {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 12px;
   line-height: 1.7;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -88,7 +88,7 @@
 
 .copyright {
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--color-graphite);

@@ -38,7 +38,7 @@
   background: transparent;
   color: var(--color-white);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   cursor: pointer;
   opacity: 0.6;
@@ -85,7 +85,7 @@
 
 .kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-steel-gray);
@@ -126,7 +126,7 @@
   color: var(--color-black);
   border-radius: var(--radius-panel);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   border-radius: var(--radius-panel);
   color: var(--color-white);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: border-color 200ms var(--ease), background 200ms var(--ease);
@@ -165,7 +165,7 @@
   gap: 8px;
   margin-top: 26px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.66);
@@ -197,7 +197,7 @@
 
 .studioLabel {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-graphite);
@@ -212,7 +212,7 @@
 
 .studioText {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.65;
   color: var(--color-graphite);
 }
@@ -225,7 +225,7 @@
   padding-top: 13px;
   border-top: 1px solid var(--color-steel-gray);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -236,7 +236,7 @@
   bottom: 18px;
   z-index: 2;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.56);
@@ -257,7 +257,7 @@
   gap: 8px;
   margin-top: 26px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.66);
@@ -310,7 +310,7 @@
   gap: 8px;
   margin-top: 26px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.66);

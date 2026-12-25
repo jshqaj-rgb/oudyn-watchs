@@ -30,17 +30,8 @@ export function PressureVisual({ className, style }: VisualProps) {
           return <line key={index} x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y} strokeOpacity="0.5" />;
         })}
       </g>
-      <text x="400" y="260" textAnchor="middle" fill="#000000" fontFamily='"JetBrains Mono", monospace' fontSize="11" letterSpacing="4">
-        PRESSURE TESTED
-      </text>
       <text x="400" y="330" textAnchor="middle" fill="#000000" fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif' fontSize="72" fontWeight="700" letterSpacing="-4">
         300
-      </text>
-      <text x="400" y="360" textAnchor="middle" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="10" letterSpacing="3">
-        METRES / 30 ATM
-      </text>
-      <text x="400" y="530" textAnchor="middle" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        INDIVIDUALLY TESTED · CASE No. 014
       </text>
       <g stroke="#505050" fill="none" strokeWidth="0.8">
         <line x1="240" y1="470" x2="240" y2="506" />
@@ -81,17 +72,8 @@ export function RegulationVisual({ className, style }: VisualProps) {
         <line x1="130" y1="144" x2="220" y2="144" strokeOpacity="0.3" />
         <line x1="130" y1="156" x2="190" y2="156" strokeOpacity="0.3" />
       </g>
-      <text x="130" y="104" fill="#000000" fontFamily='"JetBrains Mono", monospace' fontSize="10" letterSpacing="2.5">
-        REGULATED IN-HOUSE
-      </text>
       <text x="130" y="216" fill="#000000" fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif' fontSize="40" fontWeight="700" letterSpacing="-1.5">
         ±12 s/day
-      </text>
-      <text x="130" y="240" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        FIVE POSITIONS · FIVE DAYS
-      </text>
-      <text x="130" y="500" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        CALIBRE OD-01 · 28,800 VPH
       </text>
     </svg>
   );
@@ -107,13 +89,7 @@ export function CertificateVisual({ className, style }: VisualProps) {
         <text x="232" y="150" fill="#000000" fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif' fontSize="20" fontWeight="700" letterSpacing="5">
           OUDYN
         </text>
-        <text x="232" y="168" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="8" letterSpacing="2.5">
-          WATCHS · MILANO
-        </text>
         <line x1="232" y1="192" x2="568" y2="192" stroke="#000000" strokeOpacity="0.35" />
-        <text x="232" y="232" fill="#000000" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-          CERTIFICATE OF REGULATION
-        </text>
         <text x="232" y="262" fill="#505050" fontFamily='"Helvetica Neue", Helvetica, Arial, sans-serif' fontSize="12">
           Movement inspected, regulated and pressure tested
         </text>
@@ -133,22 +109,7 @@ export function CertificateVisual({ className, style }: VisualProps) {
         ))}
         <circle cx="500" cy="408" r="58" fill="none" stroke="#000000" strokeOpacity="0.5" />
         <circle cx="500" cy="408" r="48" fill="none" stroke="#000000" strokeOpacity="0.25" strokeDasharray="2 4" />
-        <text x="500" y="400" textAnchor="middle" fill="#000000" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-          OUDYN
-        </text>
-        <text x="500" y="418" textAnchor="middle" fill="#000000" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-          TESTED
-        </text>
-        <text x="500" y="434" textAnchor="middle" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="7" letterSpacing="1.5">
-          26 · 02
-        </text>
-        <text x="232" y="478" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="8" letterSpacing="1.5">
-          SERIAL ODN-01-STA-014
-        </text>
       </g>
-      <text x="130" y="552" fill="#505050" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        SIGNED BY HAND · FILED BY SERIAL
-      </text>
     </svg>
   );
 }
@@ -193,21 +154,12 @@ export function AtelierVisual({ className, style }: VisualProps) {
       <text x="120" y="160" fill="#f6f6f6" fontFamily='"JetBrains Mono", monospace' fontSize="12" letterSpacing="4">
         CALIBRE OD-01
       </text>
-      <text x="120" y="196" fill="#f6f6f6" fillOpacity="0.55" fontFamily='"JetBrains Mono", monospace' fontSize="10" letterSpacing="2.5">
-        AUTOMATIC · 28,800 VPH · 41 H
-      </text>
       <line x1="120" y1="230" x2="420" y2="230" stroke="#f6f6f6" strokeOpacity="0.3" />
-      <text x="120" y="270" fill="#f6f6f6" fillOpacity="0.4" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        EXPLODED VIEW / PLATE 01
-      </text>
       <g stroke="#f6f6f6" strokeOpacity="0.25">
         <line x1="120" y1="820" x2="1480" y2="820" />
         <line x1="120" y1="814" x2="120" y2="826" />
         <line x1="1480" y1="814" x2="1480" y2="826" />
       </g>
-      <text x="800" y="846" fill="#f6f6f6" fillOpacity="0.4" textAnchor="middle" fontFamily='"JetBrains Mono", monospace' fontSize="9" letterSpacing="2">
-        MILANO · 45.4642° N / 9.1900° E
-      </text>
     </svg>
   );
 }
