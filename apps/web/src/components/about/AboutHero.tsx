@@ -11,7 +11,7 @@ export function AboutHero() {
   return (
     <section className={styles.hero} aria-labelledby="about-title">
       <Image
-        src="/images/rolex/rolex-dark.jpg"
+        src="/images/hero/boutique-case.webp"
         alt=""
         fill
         priority

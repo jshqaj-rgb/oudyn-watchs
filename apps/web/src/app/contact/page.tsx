@@ -16,7 +16,7 @@ export default function ContactPage() {
     <main id="main" className={styles.page}>
       <section className={styles.hero} aria-labelledby="contact-title">
         <Image
-          src="/images/rolex/rolex-dark.jpg"
+          src="/images/hero/boutique-case.webp"
           alt=""
           fill
           priority

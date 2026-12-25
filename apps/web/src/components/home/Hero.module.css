@@ -9,6 +9,52 @@
 .image {
   object-fit: cover;
   object-position: center 42%;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+}
+
+.scenes {
+  display: flex;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.scene,
+.sceneActive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 160ms ease, border-color 160ms ease;
+}
+
+.scene:hover,
+.scene:focus-visible {
+  opacity: 1;
+}
+
+.sceneActive {
+  opacity: 1;
+  border-color: var(--color-white);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-black);
 }
 
 .shade {

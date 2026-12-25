@@ -33,7 +33,7 @@ export default function SellPage() {
     <main id="main" className={styles.page}>
       <section className={styles.hero} aria-labelledby="sell-title">
         <Image
-          src="/images/rolex/rolex-wrist.jpg"
+          src="/images/hero/wrist-outdoors.webp"
           alt="A pre-owned luxury watch on the wrist"
           fill
           priority

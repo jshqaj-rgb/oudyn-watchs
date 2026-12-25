@@ -236,7 +236,7 @@ export function CatalogBrowser({
       {hero ? (
         <section className={styles.hero} aria-labelledby="page-title">
           <Image
-            src="/images/rolex/rolex-dark.jpg"
+            src="/images/hero/boutique-case.webp"
             alt=""
             fill
             priority

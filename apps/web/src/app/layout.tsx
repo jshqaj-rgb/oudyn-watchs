@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "OUDYN WATCHS",
     description: "Independent pre-owned watch reseller in Hong Kong and Guangzhou.",
-    images: [{ url: "/images/rolex/rolex-dark.jpg", width: 1800, height: 1200 }],
+    images: [{ url: "/images/hero/detail-steel-gold.webp", width: 2000, height: 1333 }],
     type: "website",
   },
   icons: {

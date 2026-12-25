@@ -78,7 +78,7 @@ export function ProductFaq() {
         </div>
         <div className={styles.media}>
           <Image
-            src="/images/rolex/rolex-wrist.jpg"
+            src="/images/hero/wrist-outdoors.webp"
             alt="A pre-owned luxury watch on the wrist"
             fill
             sizes="(max-width: 1023px) 100vw, 22vw"

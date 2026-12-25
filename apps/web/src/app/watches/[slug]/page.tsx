@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <div className={styles.bands} aria-hidden="true">
         <div className={styles.band}>
           <Image
-            src="/images/rolex/rolex-dark.jpg"
+            src="/images/hero/boutique-case.webp"
             alt=""
             fill
             sizes="100vw"
@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </div>
         <div className={styles.band}>
           <Image
-            src="/images/rolex/rolex-wrist.jpg"
+            src="/images/hero/wrist-outdoors.webp"
             alt=""
             fill
             sizes="100vw"
