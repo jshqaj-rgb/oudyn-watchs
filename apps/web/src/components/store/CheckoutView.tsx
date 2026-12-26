@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPrice } from "@/lib/price";
-import { getShop, notifyOrder, ShopSdkError } from "@/lib/shop";
+import { getShop, ShopSdkError } from "@/lib/shop";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -31,9 +31,7 @@ const COUNTRIES = [
 
 type ManualOrder = {
   orderNo: string;
-  total: number;
   email: string;
-  notice?: string;
 };
 
 function messageOf(cause: unknown): string {
@@ -58,8 +56,6 @@ export function CheckoutView() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [manual, setManual] = useState<ManualOrder | null>(null);
-  const [resending, setResending] = useState(false);
-  const [resendNotice, setResendNotice] = useState("");
   const confirmationRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -86,28 +82,7 @@ export function CheckoutView() {
             <li>We confirm availability, the final USD total and how to pay by email.</li>
             <li>Dispatch follows once payment is agreed and received.</li>
           </ol>
-          {manual.notice ? <p className={styles.error}>{manual.notice}</p> : null}
-          {resendNotice ? <p className={styles.payNote}>{resendNotice}</p> : null}
           <div className={styles.confirmActions}>
-            <button
-              type="button"
-              className={styles.modalButton}
-              disabled={resending}
-              onClick={async () => {
-                setResending(true);
-                setResendNotice("");
-                try {
-                  await notifyOrder(manual.orderNo);
-                  setResendNotice("The order email has been sent again.");
-                } catch (cause) {
-                  setResendNotice(`Email could not be sent: ${messageOf(cause)}`);
-                } finally {
-                  setResending(false);
-                }
-              }}
-            >
-              {resending ? "Sending…" : "Resend email"}
-            </button>
             <Link href="/" className={styles.continue}>
               Return home
             </Link>
@@ -204,18 +179,7 @@ export function CheckoutView() {
       if (!order?.orderNo) throw new Error("The order was created without an order number.");
 
       clearCart();
-      let notice = "";
-      try {
-        await notifyOrder(order.orderNo);
-      } catch (cause) {
-        notice = `The order email could not be sent yet: ${messageOf(cause)}. Use “Resend email”.`;
-      }
-      setManual({
-        orderNo: order.orderNo,
-        total: Number(order.totalAmountUsd ?? subtotal),
-        email: form.email,
-        notice,
-      });
+      setManual({ orderNo: order.orderNo, email: form.email });
     } catch (cause) {
       setError(messageOf(cause));
     } finally {

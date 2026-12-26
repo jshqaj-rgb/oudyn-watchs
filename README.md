@@ -147,7 +147,7 @@ All production endpoints are Pages Functions:
 | POST | `/api/catalog/contact` | Stores a contact enquiry in `OUDYN_KV` |
 | GET | `/api/catalog/products` | Server-side catalog reads for static generation only |
 
-Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line, then `POST /v1/orders/:orderNo/notify`. There is no online payment step: the page confirms that the request was logged and that the desk replies by email with availability, the final USD total and payment instructions. If the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
+Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line. The gateway sends the confirmation email when an order is created; the site does not call a separate notify route (the gateway does not expose one). There is no online payment step: the page confirms that the request was logged and that the desk replies by email with availability, the final USD total and payment instructions. If the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
 
 The gateway must have the site origin allow-listed. No success path or payment provider is required.
 

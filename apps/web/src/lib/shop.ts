@@ -143,34 +143,3 @@ export async function getShop(): Promise<ShopClient> {
   }
   return clientPromise;
 }
-
-async function rawOrderCall(orderNo: string, action: "notify" | "confirm"): Promise<void> {
-  const siteKey = publicKey();
-  if (!siteKey) throw new ShopSdkError("SHOP_EDGE_SITE_KEY is not configured.", 0, "MISSING_SITE_KEY");
-  const response = await fetch(
-    `${SHOP_API_BASE}/v1/orders/${encodeURIComponent(orderNo)}/${action}`,
-    {
-      method: "POST",
-      headers: { "x-site-key": siteKey, "content-type": "application/json" },
-      body: "{}",
-    },
-  );
-  const body = (await response.json().catch(() => null)) as
-    | { success?: boolean; error?: { code?: string; message?: string } }
-    | null;
-  if (!response.ok || body?.success === false) {
-    throw new ShopSdkError(
-      body?.error?.message || `Order ${action} failed (HTTP ${response.status}).`,
-      response.status,
-      body?.error?.code || `HTTP_${response.status}`,
-    );
-  }
-}
-
-export function notifyOrder(orderNo: string): Promise<void> {
-  return rawOrderCall(orderNo, "notify");
-}
-
-export function confirmOrder(orderNo: string): Promise<void> {
-  return rawOrderCall(orderNo, "confirm");
-}
