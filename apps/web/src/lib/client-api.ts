@@ -5,8 +5,7 @@ import type {
   ProductFacets,
   ProductListResponse,
 } from "@oudyn/contracts";
-import { facetsFor, productFromGatewayItem } from "@oudyn/catalog";
-import { getShop, SHOP_API_BASE, type ShopProduct } from "./shop";
+import { facetsFor } from "@oudyn/catalog";
 
 const CLIENT_API = "/api/catalog";
 const CACHE_KEY = "oudyn.catalog.v2";
@@ -14,12 +13,6 @@ const VERSION_KEY = "oudyn.catalog.version";
 const CACHE_MS = 5 * 60_000;
 
 type Cached = { version: string; at: number; items: Product[] };
-
-function toProduct(item: ShopProduct): Product {
-  const product = productFromGatewayItem(item);
-  if (!product) throw new Error(`Catalog item ${item.id} could not be normalized.`);
-  return product;
-}
 
 function readCache(): Cached | null {
   try {
@@ -42,12 +35,8 @@ function writeCache(value: Cached) {
 }
 
 async function catalogVersion(): Promise<string> {
-  const key = process.env.NEXT_PUBLIC_SHOP_EDGE_SITE_KEY;
-  if (!key) return "";
   try {
-    const response = await fetch(`${SHOP_API_BASE}/v1/catalog/version`, {
-      headers: { "x-site-key": key },
-    });
+    const response = await fetch("/api/shop/catalog-version");
     if (!response.ok) return "";
     const payload = (await response.json()) as { data?: { version?: string }; version?: string };
     return payload.data?.version ?? payload.version ?? "";
@@ -64,9 +53,10 @@ async function allProducts(): Promise<Product[]> {
   if (cached && Date.now() - cached.at < CACHE_MS && (!version || cached.version === version)) {
     return cached.items;
   }
-  const shop = await getShop();
-  const listed = await shop.products.list({ limit: 100 });
-  const items = listed.items.map(toProduct);
+  const response = await fetch(`${CLIENT_API}/products?limit=100`);
+  if (!response.ok) throw new Error("The catalogue is unavailable.");
+  const listed = (await response.json()) as { items: Product[] };
+  const items = listed.items;
   memory = { version, at: Date.now(), items };
   writeCache(memory);
   return items;

@@ -21,6 +21,7 @@ const COLUMNS = [
       { label: "FAQ", href: "/faq" },
       { label: "Inspection notes", href: "/reviews" },
       { label: "How to buy", href: "/how-to" },
+      { label: "Order lookup", href: "/orders" },
     ],
   },
   {

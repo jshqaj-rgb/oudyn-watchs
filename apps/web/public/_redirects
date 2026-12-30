@@ -1,4 +1,4 @@
 /products /watches 301
 /products/* /watches/:splat 301
-/success /watches 301
-/checkout/success /watches 301
+/order/:orderNo /success?orderNo=:orderNo 302
+/checkout/success /success 302

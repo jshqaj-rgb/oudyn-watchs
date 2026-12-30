@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPrice } from "@/lib/price";
-import { getShop, ShopSdkError } from "@/lib/shop";
+import { getShop, ShopSdkError, type ShopPaymentMethods } from "@/lib/shop";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -38,9 +38,7 @@ function messageOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : "The checkout could not be completed.";
 }
 
-function codeOf(cause: unknown): string {
-  return cause instanceof ShopSdkError ? cause.code : "";
-}
+
 
 export function CheckoutView() {
   const { hydrated, cart, subtotal, cartCount, clearCart } = useStore();
@@ -56,13 +54,27 @@ export function CheckoutView() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [manual, setManual] = useState<ManualOrder | null>(null);
+  const [methods, setMethods] = useState<ShopPaymentMethods | null>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getShop()
+      .then((shop) => shop.payments.methods())
+      .then((list) => alive && setMethods(list))
+      .catch(() => alive && setMethods({ providers: [], currency: "USD", displayCurrency: "USD" }));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!manual) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     confirmationRef.current?.focus({ preventScroll: true });
   }, [manual]);
+
+  const paypalEnabled = methods?.providers.some((item) => item.provider === "paypal") ?? false;
 
   if (!hydrated) return <p className={styles.status}>Reading the bag…</p>;
 
@@ -126,59 +138,34 @@ export function CheckoutView() {
     try {
       const shop = await getShop();
       const idempotencyKey = crypto.randomUUID();
+      const missing = cart.find((line) => !line.productId);
+      if (missing) throw new ShopSdkError("One item is no longer available. Refresh the bag.", 409, "INSUFFICIENT_STOCK");
 
-      const buildLines = async () => {
-        const products = await Promise.all(
-          cart.map((line) => shop.products.get(line.productId ?? line.slug)),
-        );
-        return cart.map((line, index) => {
-          const live = products[index];
-          if (!live.available || live.stock < line.quantity) {
-            throw new ShopSdkError(
-              `${line.name} is no longer available in this quantity.`,
-              409,
-              "INSUFFICIENT_STOCK",
-            );
-          }
-          return {
-            productId: live.id,
-            quantity: line.quantity,
-            ...(live.snapshot ? { snapshot: live.snapshot } : {}),
-          };
-        });
-      };
-
-      let lines = await buildLines();
-      let order;
-      try {
-        order = await shop.orders.create({
-          lines,
-          customer: {
-            name: form.name.trim(),
-            phone: form.phone.trim(),
-            email: form.email.trim(),
-            address,
-          },
-          idempotencyKey,
-        });
-      } catch (cause) {
-        if (codeOf(cause) !== "SNAPSHOT_EXPIRED") throw cause;
-        lines = await buildLines();
-        order = await shop.orders.create({
-          lines,
-          customer: {
-            name: form.name.trim(),
-            phone: form.phone.trim(),
-            email: form.email.trim(),
-            address,
-          },
-          idempotencyKey,
-        });
-      }
+      const order = await shop.orders.create({
+        lines: cart.map((line) => ({ productId: line.productId as string, quantity: line.quantity })),
+        customer: {
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim(),
+          address,
+        },
+        idempotencyKey,
+      });
 
       if (!order?.orderNo) throw new Error("The order was created without an order number.");
 
       clearCart();
+
+      if (paypalEnabled) {
+        const session = await shop.payments.pay(order.orderNo, "paypal");
+        if (!session?.checkoutUrl) {
+          throw new ShopSdkError("PayPal did not return an approval link. Please retry.", 502, "PAYPAL_NO_LINK");
+        }
+        sessionStorage.setItem("oudyn.pendingOrder", order.orderNo);
+        window.location.assign(session.checkoutUrl);
+        return;
+      }
+
       setManual({ orderNo: order.orderNo, email: form.email });
     } catch (cause) {
       setError(messageOf(cause));
@@ -193,8 +180,9 @@ export function CheckoutView() {
         <section className={styles.block}>
           <p className={styles.blockTitle}>Payment and delivery</p>
           <p className={styles.paymentNote}>
-            Complete your delivery details and send the request. We confirm the watch, the
-            total and how to pay by email; nothing is charged on this site.
+            {paypalEnabled
+              ? "Complete your delivery details, then approve the total on PayPal. The watch is reserved once PayPal confirms the payment."
+              : "Complete your delivery details and send the request. We confirm the watch, the total and how to pay by email; nothing is charged on this site."}
           </p>
 
           <div className={styles.fields}>
@@ -232,15 +220,24 @@ export function CheckoutView() {
 
           <div className={styles.payBox}>
             <div className={styles.payHead}>
-              <span>Order request</span>
-              <span>No payment online</span>
+              <span>{paypalEnabled ? "PayPal checkout" : "Order request"}</span>
+              <span>{paypalEnabled ? "Secure approval on PayPal" : "No payment online"}</span>
             </div>
-            <button className={styles.submit} type="submit" disabled={submitting}>
-              {submitting ? "Sending your request…" : "Send order request"}
+            <button className={styles.submit} type="submit" disabled={submitting || !methods}>
+              {submitting
+                ? paypalEnabled
+                  ? "Opening PayPal…"
+                  : "Sending your request…"
+                : paypalEnabled
+                  ? "Continue to PayPal"
+                  : methods
+                    ? "Send order request"
+                    : "Checking payment options…"}
             </button>
             <p className={styles.payNote}>
-              Nothing is charged here. We reply from studio@oudyn.com with availability, the
-              final total and payment instructions.
+              {paypalEnabled
+                ? "You approve the USD total on PayPal, then return here for confirmation. Nothing is charged before you approve."
+                : "Nothing is charged here. We reply from studio@oudyn.com with availability, the final total and payment instructions."}
             </p>
           </div>
           <p className={styles.terms}>
