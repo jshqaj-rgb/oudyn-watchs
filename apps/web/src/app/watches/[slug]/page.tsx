@@ -8,15 +8,15 @@ import { ProductPurchase } from "@/components/product/ProductPurchase";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { ProductAssurance } from "@/components/product/ProductAssurance";
 import { ProductFaq } from "@/components/product/ProductFaq";
-import {getProduct, getProducts} from "@/lib/api";
+import {getAllProducts, getProduct} from "@/lib/api";
 import styles from "./page.module.css";
 
 import { formatPrice } from "@/lib/price";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  const data = await getProducts({ limit: 100 });
-  return data.items.map((product) => ({ slug: product.slug }));
+  const products = await getAllProducts();
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export const dynamicParams = false;
@@ -44,8 +44,8 @@ export default async function ProductPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const pool = await getProducts({ limit: 100, sort: "featured" });
-  const candidates = pool.items.filter((item) => item.slug !== product.slug);
+  const pool = await getAllProducts();
+  const candidates = pool.filter((item) => item.slug !== product.slug);
   const related = [
     ...candidates.filter((item) => item.collection === product.collection),
     ...candidates.filter((item) => item.brand === product.brand),

@@ -1,7 +1,8 @@
 /**
  * Catalogue taxonomy derived from the product data itself.
- * Nothing here lists individual products: every family, brand and case fact
- * is read from the name or the description the backend already returns.
+ * Nothing here lists individual products: the brand, the model name, the case
+ * size and the case fact are read from the name and description the backend
+ * returns. A brand that stops appearing in the feed simply stops being listed.
  */
 
 export type Family = {
@@ -11,7 +12,7 @@ export type Family = {
   description: string;
 };
 
-const BRANDS: Array<{ pattern: RegExp; name: string }> = [
+const CHINESE_BRANDS: Array<{ pattern: RegExp; name: string }> = [
   { pattern: /^劳力士/, name: "Rolex" },
   { pattern: /^百达翡丽/, name: "Patek Philippe" },
   { pattern: /^爱彼/, name: "Audemars Piguet" },
@@ -34,47 +35,71 @@ const BRANDS: Array<{ pattern: RegExp; name: string }> = [
   { pattern: /^泰格豪雅|^豪雅/, name: "TAG Heuer" },
 ];
 
-export function splitProductName(raw: string): { brand: string; model: string; name: string } {
-  const name = raw.trim().replace(/\s+/g, " ");
-  if (!name) return { brand: "", model: "Untitled reference", name: "Untitled reference" };
+/** Backend names carry the case size after an underscore: "DolceVita_37 mm". */
+const SIZE_SUFFIX = /[_\s]+(\d{1,2}(?:[.,]\d)?)\s*mm$/i;
 
-  for (const brand of BRANDS) {
-    if (!brand.pattern.test(name)) continue;
-    const model = name.replace(brand.pattern, "").trim() || name;
-    return { brand: brand.name, model, name: `${brand.name} ${model}`.trim() };
-  }
-
-  const latin = name.match(/^(Rolex|Tudor|Omega|Cartier|Panerai|Breitling|IWC|Zenith|Hublot|Longines)\b/i);
-  if (latin) {
-    const model = name.slice(latin[0].length).trim();
-    if (model) return { brand: latin[0].replace(/\b\w/g, (c) => c.toUpperCase()), model, name };
-  }
-
-  return { brand: "", model: name, name };
+function cleanBrand(value: string): string {
+  return value
+    .replace(/[®™]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/[,;:-]+$/, "")
+    .trim();
 }
 
-type FamilyRule = { handle: string; title: string; statement: string; test: RegExp };
+/**
+ * The backend description opens with brand and model before the reference:
+ * "Longines DolceVita - (Ref. L55126710) ...". The brand is whatever stands in
+ * front of the model words; nothing is guessed beyond that boundary.
+ */
+function brandFromDescription(description: string, model: string): string {
+  const head = description.split(/\s+-\s+\(Ref\.?/i)[0]?.trim() ?? "";
+  if (!head) return "";
+  const firstWord = model.split(/\s+/).find((word) => /[a-z]/i.test(word)) ?? "";
+  if (!firstWord) return "";
+  const at = head.toLowerCase().indexOf(firstWord.toLowerCase());
+  if (at <= 0) return "";
+  return cleanBrand(head.slice(0, at));
+}
 
-/** Ordered most specific first. Handles are the URL segment under /collections. */
-const FAMILY_RULES: FamilyRule[] = [
-  { handle: "deepsea", title: "Deepsea", statement: "The deepest-rated case in the range", test: /deepsea/i },
-  { handle: "sea-dweller", title: "Sea-Dweller", statement: "Dive references with a helium escape valve", test: /sea-dweller/i },
-  { handle: "submariner", title: "Submariner", statement: "Dive references with a rotating bezel", test: /submariner/i },
-  { handle: "gmt-master-ii", title: "GMT-Master II", statement: "Two time zones and a 24-hour bezel", test: /gmt-master/i },
-  { handle: "daytona", title: "Cosmograph Daytona", statement: "Chronograph references", test: /daytona/i },
-  { handle: "yacht-master", title: "Yacht-Master", statement: "Sailing and regatta references", test: /yacht-master/i },
-  { handle: "sky-dweller", title: "Sky-Dweller", statement: "Annual calendar with a second time zone", test: /sky-dweller/i },
-  { handle: "explorer-ii", title: "Explorer II", statement: "Fixed 24-hour bezel and a second time zone", test: /explorer\s*(ii|2)/i },
-  { handle: "explorer", title: "Explorer", statement: "Time-only references built for legibility", test: /explorer/i },
-  { handle: "land-dweller", title: "Land-Dweller", statement: "Integrated-bracelet references", test: /land-dweller/i },
-  { handle: "day-date", title: "Day-Date", statement: "Day and date, in precious metal", test: /day-date/i },
-  { handle: "lady-datejust", title: "Lady-Datejust", statement: "Smaller Datejust references", test: /lady-datejust/i },
-  { handle: "datejust", title: "Datejust", statement: "Date at three, on an Oyster or Jubilee bracelet", test: /datejust/i },
-  { handle: "oyster-perpetual", title: "Oyster Perpetual", statement: "The plain Oyster case, no date", test: /oyster perpetual/i },
-  { handle: "air-king", title: "Air-King", statement: "The 40 mm pilot's dial", test: /air-king/i },
-  { handle: "1908", title: "1908", statement: "Dress references on a leather strap", test: /1908/i },
-  { handle: "padellone", title: "Padellone", statement: "Collector references", test: /padellone/i },
-];
+function chineseBrand(raw: string): { brand: string; rest: string } | null {
+  for (const brand of CHINESE_BRANDS) {
+    if (brand.pattern.test(raw)) {
+      return { brand: brand.name, rest: raw.replace(brand.pattern, "").trim() };
+    }
+  }
+  return null;
+}
+
+/** Splits a backend name into brand, model and the case size stated in it. */
+export function splitProductName(
+  raw: string,
+  description = "",
+): { brand: string; model: string; name: string; size: string } {
+  const name = raw.trim().replace(/\s+/g, " ");
+  if (!name) {
+    return { brand: "", model: "Untitled reference", name: "Untitled reference", size: "" };
+  }
+
+  const sizeMatch = name.match(SIZE_SUFFIX);
+  const size = sizeMatch?.[1]?.replace(",", ".") ?? "";
+  const withoutSize = sizeMatch ? name.slice(0, sizeMatch.index).trim() : name;
+
+  const chinese = chineseBrand(withoutSize);
+  if (chinese) {
+    const model = chinese.rest.replace(SIZE_SUFFIX, "").trim() || withoutSize;
+    return { brand: chinese.brand, model, name: `${chinese.brand} ${model}`.trim(), size };
+  }
+
+  const fromDescription = brandFromDescription(description, withoutSize);
+  const brand = fromDescription || "";
+  const model = withoutSize;
+  return {
+    brand,
+    model,
+    name: [brand, model].filter(Boolean).join(" ").trim(),
+    size,
+  };
+}
 
 export function slugify(value: string): string {
   return value
@@ -83,25 +108,19 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function familyFor(model: string): Family {
-  const match = FAMILY_RULES.find((rule) => rule.test.test(model));
-  if (match) {
-    return {
-      handle: match.handle,
-      title: match.title,
-      statement: match.statement,
-      description:
-        "Pre-owned examples in stock, with condition and set contents stated per watch.",
-    };
-  }
-
-  const title = model.replace(/\s*\d+(?:[.,]\d+)?\s*(mm|mm\.)?$/i, "").trim() || model;
+/**
+ * Collections are brand shelves. The backend states the brand inside the
+ * description; when it does not, the reference is filed under "Other".
+ */
+export function collectionForBrand(brand: string): Family {
+  const title = cleanBrand(brand);
   return {
-    handle: slugify(title) || "watches",
-    title,
-    statement: "Pre-owned references currently listed",
-    description:
-      "Pre-owned examples in stock, with condition and set contents stated per watch.",
+    handle: title ? slugify(title) : "other-references",
+    title: title || "Other references",
+    statement: title ? `${title} references` : "References without a stated brand",
+    description: title
+      ? `Pre-owned ${title} examples in stock, with condition, set contents and case size stated per watch.`
+      : "Pre-owned examples whose brand is not stated by the catalogue.",
   };
 }
 

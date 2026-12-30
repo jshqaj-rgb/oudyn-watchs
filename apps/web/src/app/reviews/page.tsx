@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/static/ContentPage";
-import {getProducts} from "@/lib/api";
+import { getAllProducts } from "@/lib/api";
 import { SITE } from "@/lib/site";
 import styles from "./page.module.css";
 
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oudyn.com").replace(/\/$/, "");
 
 export default async function ReviewsPage() {
-  const catalog = await getProducts({ limit: 100 });
-  const watches = catalog.items.filter((item) => item.category === "watches");
+  const catalog = await getAllProducts();
+  const watches = catalog.filter((item) => item.category === "watches");
 
   const schema = {
     "@context": "https://schema.org",

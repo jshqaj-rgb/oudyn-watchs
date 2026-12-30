@@ -30,7 +30,7 @@ export function ProductCard({
       <div className={styles.media}>
         <Image
           src={image}
-          alt={isPlaceholderImage(image) ? "Placeholder photograph of a pre-owned watch" : `${product.name} — ${product.subtitle}`}
+          alt={isPlaceholderImage(image) ? "OUDYN WATCHS reference, photographs on request" : `${product.name} — ${product.subtitle}`}
           fill
           priority={priority}
           sizes="(max-width: 767px) 50vw, (max-width: 1023px) 50vw, 25vw"
@@ -38,7 +38,7 @@ export function ProductCard({
         />
         {product.specLabel ? <span className={styles.spec}>{product.specLabel}</span> : null}
         {collectionLabel ? <span className={styles.collection}>{collectionLabel}</span> : null}
-        {isPlaceholderImage(image) && <span className={styles.placeholder}>Placeholder</span>}
+        {isPlaceholderImage(image) && <span className={styles.placeholder}>Photographs on request</span>}
         {archived && <span className={styles.archive}>{product.archiveLabel}</span>}
       </div>
       <div className={styles.info}>

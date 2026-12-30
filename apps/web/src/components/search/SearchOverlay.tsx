@@ -11,13 +11,12 @@ import { clientProducts } from "@/lib/client-api";
 import { CloseIcon, SearchIcon } from "@/components/visual/Icons";
 import styles from "./SearchOverlay.module.css";
 
-const SUGGESTIONS = ["Diver", "GMT", "Chronograph", "36mm", "Limited", "Strap"];
-
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductListResponse | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -36,6 +35,30 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       delete document.body.dataset.locked;
     };
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void clientProducts(new URLSearchParams({ limit: "1" }))
+      .then((data) => {
+        if (cancelled) return;
+        const families = [...data.facets.collections]
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 3)
+          .map((collection) => collection.title);
+        const tags = [...data.facets.tags]
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 3)
+          .map((tag) => tag.value);
+        setSuggestions([...families, ...tags].slice(0, 6));
+      })
+      .catch(() => {
+        if (!cancelled) setSuggestions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,14 +129,16 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
           </button>
         </form>
 
-        <div className={styles.suggestions}>
-          <span className="monoSmall">Try</span>
-          {SUGGESTIONS.map((item) => (
-            <button key={item} type="button" className={styles.suggestion} onClick={() => setQuery(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
+        {suggestions.length > 0 ? (
+          <div className={styles.suggestions}>
+            <span className="monoSmall">In stock now</span>
+            {suggestions.map((item) => (
+              <button key={item} type="button" className={styles.suggestion} onClick={() => setQuery(item)}>
+                {item}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className={styles.results} aria-live="polite">
           {loading && <p className={styles.status}>Searching the catalogue…</p>}

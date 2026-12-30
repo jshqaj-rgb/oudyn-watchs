@@ -53,7 +53,7 @@ export function ProductGallery({ product }: { product: Product }) {
               src={src}
               alt={
                 isPlaceholderImage(src)
-                  ? "Placeholder photograph — actual watch photographs are available on request"
+                  ? "OUDYN WATCHS reference, photographs on request"
                   : `${product.name}, ${product.subtitle}`
               }
               fill
@@ -63,7 +63,7 @@ export function ProductGallery({ product }: { product: Product }) {
             />
             {index === 0 && isPlaceholderImage(src) && (
               <figcaption className={styles.note}>
-                Placeholder image — actual watch photographs on request
+                Photographs of this reference are available on request
               </figcaption>
             )}
             {index === 0 && images.length > 1 && (

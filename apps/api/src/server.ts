@@ -14,6 +14,7 @@ import type {
 } from "../../../packages/contracts/index.ts";
 import {
   configureCatalog,
+  familiesFrom,
   findProduct,
   getInventory,
   getPublishedProducts,
@@ -39,7 +40,6 @@ async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(join(dataDir, file), "utf8")) as T;
 }
 
-const collections = await readJson<Collection[]>("collections.json");
 
 const app = express();
 app.disable("x-powered-by");
@@ -112,7 +112,7 @@ function listProducts(
   return { items: page, total, nextCursor: cursor + limit < total ? String(cursor + limit) : null };
 }
 
-function facets(products: Product[]) {
+function facets(products: Product[], collections: Collection[]) {
   const tags = new Map<string, number>();
   products
     .filter((product) => !product.soldOut)
@@ -203,7 +203,7 @@ app.get("/api/products", async (req: Request, res: Response) => {
     const products = await getPublishedProducts();
     const url = new URL(req.originalUrl, "http://localhost");
     res.set("Cache-Control", "no-store");
-    res.json({ ...listProducts(products, url), facets: facets(products) });
+    res.json({ ...listProducts(products, url), facets: facets(products, familiesFrom(products)) });
   } catch (error) {
     unavailable(res, error);
   }
@@ -227,25 +227,20 @@ app.get("/api/collections", async (_req: Request, res: Response) => {
   try {
     const products = await getPublishedProducts();
     res.set("Cache-Control", "no-store");
-    res.json(
-      collections.map((collection) => ({
-        ...collection,
-        count: products.filter((product) => product.collection === collection.handle).length,
-      })),
-    );
+    res.json(familiesFrom(products));
   } catch (error) {
     unavailable(res, error);
   }
 });
 
 app.get("/api/collections/:handle", async (req: Request, res: Response) => {
-  const collection = collections.find((item) => item.handle === req.params.handle);
-  if (!collection) {
-    res.status(404).json({ error: "Collection not found" });
-    return;
-  }
   try {
     const products = await getPublishedProducts();
+    const collection = familiesFrom(products).find((item) => item.handle === req.params.handle);
+    if (!collection) {
+      res.status(404).json({ error: "Collection not found" });
+      return;
+    }
     const items = products.filter((product) => product.collection === collection.handle);
     res.set("Cache-Control", "no-store");
     res.json({ ...collection, count: items.length, items });

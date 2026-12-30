@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import { CollectionIndex } from "@/components/collection/CollectionIndex";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { getCollections, getProducts } from "@/lib/api";
+import { getAllProducts, getCollections } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Collections",
-  description: "Pre-owned references grouped by family — every watch currently listed by OUDYN WATCHS.",
+  description: "Pre-owned references grouped by brand — every watch currently listed by OUDYN WATCHS.",
 };
 
 export default async function CollectionsPage() {
-  const [collections, catalog] = await Promise.all([
-    getCollections(),
-    getProducts({ limit: 100 }),
-  ]);
+  const [collections, catalog] = await Promise.all([getCollections(), getAllProducts()]);
 
   const total = collections.reduce((sum, collection) => sum + collection.count, 0);
 
@@ -21,16 +18,16 @@ export default async function CollectionsPage() {
       <div className="container">
         <PageHeader
           title="Collections"
-          intro="Every reference in stock, grouped by the model family it belongs to. Counts come from the live catalogue; a family disappears when nothing in it is available."
+          intro="Every reference in stock, grouped by the brand stated on its reference. Counts come from the live catalogue; a brand disappears when nothing in it is available."
           meta={
             <>
-              <span>{collections.length} families</span>
+              <span>{collections.length} brands</span>
               <span>{total} references</span>
               <span>Hong Kong &amp; Guangzhou</span>
             </>
           }
         />
-        <CollectionIndex collections={collections} products={catalog.items} />
+        <CollectionIndex collections={collections} products={catalog} />
       </div>
     </main>
   );

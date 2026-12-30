@@ -27,8 +27,7 @@ export default async function HomePage() {
         watches.find((item) => item.slug === collection.previewSlug) ??
         watches.find((item) => item.collection === collection.handle);
       return { collection, image: product?.images[0] ?? "" };
-    })
-    .filter((tile) => Boolean(tile.image));
+    });
 
   return (
     <main id="main">

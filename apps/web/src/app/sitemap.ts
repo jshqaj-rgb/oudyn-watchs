@@ -1,15 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getCollections, getProducts } from "@/lib/api";
+import { getAllProducts, getCollections } from "@/lib/api";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oudyn.com").replace(/\/$/, "");
-  const [products, collections] = await Promise.all([
-    getProducts({ limit: 100 }),
-    getCollections(),
-  ]);
+  const [products, collections] = await Promise.all([getAllProducts(), getCollections()]);
 
   const staticRoutes = [
     "",
@@ -35,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
-    ...products.items.map((product) => ({
+    ...products.map((product) => ({
       url: `${base}/watches/${product.slug}/`,
       lastModified: new Date(product.releasedAt),
       changeFrequency: "monthly" as const,

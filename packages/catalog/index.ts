@@ -8,7 +8,7 @@ import type {
 } from "../contracts/index.ts";
 import {
   caseFacts,
-  familyFor,
+  collectionForBrand,
   materialLabel,
   splitProductName,
 } from "./families";
@@ -215,21 +215,6 @@ function englishSet(value?: string): string {
   return v;
 }
 
-function localWatchImages(id: string, data: Record<string, unknown>, record: Record<string, string>): string[] {
-  const model = `${record.model ?? ""} ${record.reference ?? ""} ${text(data.name)}`.toLowerCase();
-  const pool = /daytona/.test(model)
-    ? ["rolex-dark", "rolex-wrist", "rolex-box", "rolex-white"]
-    : /(submariner|sea-dweller|deepsea)/.test(model)
-      ? ["rolex-white", "rolex-wrist", "rolex-dark", "rolex-box"]
-      : /(gmt|explorer|air-king|milgauss|yacht-master)/.test(model)
-        ? ["rolex-wrist", "rolex-dark", "rolex-white", "rolex-box"]
-        : ["rolex-box", "rolex-white", "rolex-wrist", "rolex-dark"];
-  let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  const shift = hash % pool.length;
-  return [`/images/rolex/${pool[shift]}.jpg`];
-}
-
 function toProduct(entry: SourceEntry): Product | null {
   const data = entry.data ?? {};
   const id = text(entry.id ?? data.id);
@@ -237,25 +222,26 @@ function toProduct(entry: SourceEntry): Product | null {
 
   const category = /accessor|配件|表带/i.test(text(data.category)) ? "accessories" : "watches";
   const rawName = text(data.name) || text(data.title) || "Untitled reference";
-  const { brand, model, name } = splitProductName(rawName);
+  const record = specRecord(data.specs ?? data.specifications ?? data.attributes);
+  const rawText = [text(data.description), text(data.long_description)].filter(Boolean).join(" ");
+  const { brand, model, name, size } = splitProductName(rawName, rawText);
   const price = number(data.price_usd) ?? number(data.price) ?? 0;
   const priceCny = number(data.price_cny) ?? number(data.price) ?? undefined;
   const stock = Math.max(number(data.stock) ?? 0, 0);
-  const record = specRecord(data.specs ?? data.specifications ?? data.attributes);
-  const rawText = [text(data.description), text(data.long_description)].filter(Boolean).join(" ");
   const facts = caseFacts(`${rawText} ${record.casesize ?? ""} ${record.material ?? ""}`);
-  const diameter = text(record.casesize).replace(/\s?mm$/i, "") || facts.diameter;
+  const diameter =
+    text(record.casesize).replace(/\s?mm$/i, "") || size || facts.diameter;
   const material = materialLabel(record.material || facts.material);
   const sourceImages = imageList(data);
-  // Images come from the catalog backend. Local photographs are the fallback only.
-  const images = sourceImages.length ? sourceImages : localWatchImages(id, data, record);
+  // Photographs come only from the catalogue backend; no local image is assigned to a product.
+  const images = sourceImages;
   const ref = text(data.reference ?? data.ref) || record.reference || text(data.sku) || id.toUpperCase();
   const condition = englishCondition(text(data.condition) || record.condition || "") || "Pre-owned";
   const setLabel =
     englishSet(text(data.set_label ?? data.set) || record.accessories || "") ||
     "Set confirmed on request";
   const year = number(data.year) ?? number(record.year) ?? 0;
-  const family = familyFor(model);
+  const shelf = collectionForBrand(brand);
   const specs = specGroups(data.specs ?? data.specifications ?? data.attributes);
   const derivedSpecs: SpecGroup[] = [];
   const reference = [brand, model].filter(Boolean).join(" ");
@@ -314,8 +300,8 @@ function toProduct(entry: SourceEntry): Product | null {
     currency: "USD",
     edition: null,
     editionLabel: stock > 0 ? `${stock} in stock` : "Sold out",
-    collection: family.handle,
-    collectionLabel: family.title,
+    collection: shelf.handle,
+    collectionLabel: shelf.title,
     category,
     tags,
     specLabel,
@@ -437,10 +423,20 @@ export async function getInventory(): Promise<Product[]> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.items;
 
   const entries: SourceEntry[] = [];
-  for (let page = 1; page <= 10; page += 1) {
+  const seen = new Set<string>();
+  // The gateway pages the whole catalogue (currently ~3.6k references); stop on a
+  // short page or a page that adds nothing new, so the count is never hand-set.
+  for (let page = 1; page <= 200; page += 1) {
     const batch = await fetchPage(page);
-    entries.push(...batch);
-    if (batch.length < 100) break;
+    let fresh = 0;
+    for (const entry of batch) {
+      const key = String(entry.id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entries.push(entry);
+      fresh += 1;
+    }
+    if (batch.length < 100 || fresh === 0) break;
   }
 
   const items = entries
@@ -466,34 +462,37 @@ export function clearCatalogCache() {
 
 
 /**
- * Families are derived from the live catalogue, so an empty or retired family
- * simply stops appearing instead of being hard-coded in the storefront.
+ * Brand shelves are derived from the live catalogue, so a brand that stops
+ * appearing in the feed stops appearing in the storefront; no shelf is listed
+ * here by hand.
  */
 export function familiesFrom(products: Product[]): CollectionWithCount[] {
-  const buckets = new Map<string, { family: Collection; products: Product[] }>();
+  const buckets = new Map<string, { shelf: Collection; products: Product[] }>();
 
   for (const product of products) {
     if (product.soldOut) continue;
-    const family = familyFor(product.collectionLabel || product.name);
+    const shelfInfo = collectionForBrand(
+      product.collectionLabel === "Other references" ? "" : product.collectionLabel ?? "",
+    );
     const bucket = buckets.get(product.collection) ?? {
-      family: {
+      shelf: {
         handle: product.collection,
-        title: product.collectionLabel || family.title,
-        statement: family.statement,
-        description: family.description,
+        title: product.collectionLabel || shelfInfo.title,
+        statement: shelfInfo.statement,
+        description: shelfInfo.description,
         previewSlug: product.slug,
         previewView: "front",
       },
       products: [],
     };
     bucket.products.push(product);
-    if (!bucket.family.previewSlug) bucket.family.previewSlug = product.slug;
+    if (!bucket.shelf.previewSlug) bucket.shelf.previewSlug = product.slug;
     buckets.set(product.collection, bucket);
   }
 
   return [...buckets.values()]
-    .map(({ family, products: members }) => ({
-      ...family,
+    .map(({ shelf, products: members }) => ({
+      ...shelf,
       count: members.length,
     }))
     .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));

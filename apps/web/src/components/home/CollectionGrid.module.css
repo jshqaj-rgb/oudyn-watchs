@@ -57,6 +57,11 @@
   object-position: center;
 }
 
+.tile[data-tone="steel"] .top {
+  color: var(--color-graphite);
+  text-shadow: none;
+}
+
 .tile:hover .media {
   transform: scale(1.02);
 }

@@ -51,6 +51,11 @@ export async function getProducts(query: ProductQuery = {}): Promise<ProductList
   return { ...page, facets: facetsFor(products) };
 }
 
+/** Every published reference, without pagination. Used by routes that must cover the whole catalogue. */
+export async function getAllProducts(): Promise<Product[]> {
+  return getPublishedProducts();
+}
+
 export async function getProduct(slug: string): Promise<Product> {
   const product = await findProduct(slug);
   if (!product) throw new Error(`Product not found: ${slug}`);

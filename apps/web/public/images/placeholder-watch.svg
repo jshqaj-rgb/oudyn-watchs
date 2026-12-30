@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
-  <rect width="800" height="1000" fill="#ededed"/>
-  <circle cx="400" cy="470" r="150" fill="none" stroke="#c7c7c7" stroke-width="2"/>
-  <circle cx="400" cy="470" r="4" fill="#c7c7c7"/>
-  <path d="M400 340v130M400 470h110" stroke="#c7c7c7" stroke-width="2"/>
-  <text x="400" y="700" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" letter-spacing="2" fill="#8a8a8a">NO IMAGE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Photographs on request">
+  <rect width="1200" height="900" fill="#d9d9d9"/>
+  <g fill="#505050" font-family="'JetBrains Mono','IBM Plex Mono',monospace" font-size="18" letter-spacing="2.2">
+    <text x="48" y="842">PHOTOGRAPHS ON REQUEST</text>
+  </g>
+  <g stroke="#505050" stroke-width="1" opacity="0.35">
+    <line x1="48" y1="806" x2="288" y2="806"/>
+  </g>
 </svg>

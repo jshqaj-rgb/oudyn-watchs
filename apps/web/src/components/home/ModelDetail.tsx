@@ -48,7 +48,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
               <Image
                 key={product.slug}
                 src={product.images[0] ?? "/images/placeholder-watch.svg"}
-                alt={isPlaceholderImage(product.images[0]) ? "Placeholder photograph of a pre-owned watch" : `${product.name}`}
+                alt={isPlaceholderImage(product.images[0]) ? "OUDYN WATCHS reference, photographs on request" : `${product.name}`}
                 fill
                 sizes="(max-width: 1023px) 100vw, 48vw"
                 className={styles.image}
@@ -56,7 +56,7 @@ export function ModelDetail({ products }: { products: Product[] }) {
             </div>
             <div className={styles.stageFoot}>
               <span>{product.ref}</span>
-              <span>{isPlaceholderImage(product.images[0]) ? "Placeholder image" : "This exact watch"}</span>
+              <span>{isPlaceholderImage(product.images[0]) ? "Photographs on request" : "This exact watch"}</span>
             </div>
           </Link>
         </div>

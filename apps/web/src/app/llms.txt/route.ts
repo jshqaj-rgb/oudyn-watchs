@@ -1,4 +1,4 @@
-import { getProducts } from "@/lib/api";
+import { getAllProducts } from "@/lib/api";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oudyn.com").replace(/\/$/, "");
 
 export async function GET() {
-  const catalog = await getProducts({ limit: 100 });
-  const watches = catalog.items.filter((item) => item.category === "watches");
+  const catalog = await getAllProducts();
+  const watches = catalog.filter((item) => item.category === "watches");
 
   const lines = [
     `# ${SITE.brand}`,
