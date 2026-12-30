@@ -30,11 +30,11 @@ const STEPS = [
   {
     name: "Confirm the final total",
     text: "Before paying, confirm the USD price, shipping cost, insurance, estimated lead time and any import taxes or duties for your destination. The final total is confirmed in writing.",
-    note: "The checkout page collects your details and sends an order request. Nothing is charged on this website.",
+    note: "Checkout approves the USD total on PayPal; insured shipping and import charges are confirmed separately before dispatch.",
   },
   {
     name: "Pay and arrange delivery",
-    text: "We reply by email with the confirmed total and payment instructions, then confirm the carrier, insurance and shipping cost before dispatch.",
+    text: "Where PayPal is available the payment is approved at checkout. Otherwise we reply by email with the confirmed total and payment instructions. The carrier, insurance and shipping cost are confirmed before dispatch.",
     note: "Keep the reference number in every message so the same desk can follow the sale.",
   },
   {
@@ -65,7 +65,7 @@ export default function HowToPage() {
     <ContentPage
       eyebrow="How to buy"
       title="A slower way to buy a watch."
-      intro="Six steps from a reference number to a watch on your wrist. Nothing is charged on this website; every order is confirmed by email before payment."
+      intro="Six steps from a reference number to a watch on your wrist. Payment is approved on PayPal at checkout when it is available; otherwise the order is confirmed by email before payment."
       sections={[]}
       dark
       lastUpdated={SITE.lastUpdated}

@@ -108,6 +108,8 @@ Configure environment variables in **Pages → Settings → Environment variable
 | `SHOP_EDGE_API_BASE` | optional | optional | no | Gateway base override; default `https://edge.aaaaaaaa.bid` |
 | `NEXT_PUBLIC_SITE_URL` | optional | — | no | Canonical URL; default `https://www.oudyn.com` |
 
+No `NEXT_PUBLIC_SHOP_EDGE_*` variable is required: the gateway base and the site key are read only inside Pages Functions.
+
 `SHOP_EDGE_SITE_KEY` is a server secret. It must never appear in client bundles, committed files or `NEXT_PUBLIC_*` variables.
 
 Bind a KV namespace named `OUDYN_KV` in **Settings → Functions → KV namespace bindings** to enable contact enquiries. Without it, reads still work and `POST /api/catalog/contact` returns `503`.
@@ -128,7 +130,9 @@ Bind a KV namespace named `OUDYN_KV` in **Settings → Functions → KV namespac
 | `/reviews` | Inspection notes for current references; no paid testimonials |
 | `/how-to` | Six-step buying guide |
 | `/privacy`, `/terms` | Legal pages |
-| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; delivery form and order request |
+| `/wishlist`, `/account`, `/checkout` | Saved references; accounts unavailable; delivery form and PayPal approval |
+| `/success` | PayPal return page; captures the approval and shows the order status |
+| `/orders` | Order lookup with order number and checkout email |
 | `/llms.txt` | Machine-readable site and catalogue summary |
 | `/robots.txt`, `/sitemap.xml` | Crawler directives and URL inventory |
 
@@ -145,11 +149,26 @@ All production endpoints are Pages Functions:
 | GET | `/api/catalog/collections/:handle` | Collection and matching products |
 | GET | `/api/catalog/archive` | Sold references |
 | POST | `/api/catalog/contact` | Stores a contact enquiry in `OUDYN_KV` |
-| GET | `/api/catalog/products` | Server-side catalog reads for static generation only |
+| GET | `/api/shop/payments/methods` | Payment channels, proxied from the gateway |
+| GET | `/api/shop/catalog-version` | Catalogue cache version |
+| POST | `/api/shop/orders` | Creates an order; forwards `Idempotency-Key` |
+| GET | `/api/shop/orders/:orderNo` | Order status; `?email=` is forwarded for the lookup check |
+| POST | `/api/shop/orders/:orderNo/pay` | Creates the PayPal approval session |
+| POST | `/api/shop/orders/:orderNo/capture` | Captures the PayPal approval |
 
-Checkout runs in the browser through the Shop Edge SDK: `orders.create` with the signed `snapshot` for every line. The gateway sends the confirmation email when an order is created; the site does not call a separate notify route (the gateway does not expose one). There is no online payment step: the page confirms that the request was logged and that the desk replies by email with availability, the final USD total and payment instructions. If the gateway is not configured, checkout returns `503 SHOP_EDGE_NOT_CONFIGURED`.
+Checkout talks to the gateway only through same-origin Pages Functions under `/api/shop/*`; `SHOP_EDGE_SITE_KEY` stays in the Pages environment and is never part of the browser bundle.
 
-The gateway must have the site origin allow-listed. No success path or payment provider is required.
+1. The browser posts `lines` (`productId`, `quantity`) and `customer` to `/api/shop/orders`. Prices, stock and totals are computed by the gateway; a `snapshot` is no longer sent.
+2. The checkout page always offers **Continue to PayPal**, which calls `/api/shop/orders/:orderNo/pay` and redirects to the returned `checkoutUrl`.
+3. If the gateway does not offer PayPal for that order (or the request fails), the order stays logged and the page shows an email fallback: the studio confirms availability, the final USD total and payment instructions by email. Nothing is charged in that path.
+4. PayPal returns to `/success?orderNo=…&token=…`. The page posts the token to `/api/shop/orders/:orderNo/capture`; only a successful capture marks the order paid. An incomplete approval shows a notice with no “continue payment” button.
+5. `/orders` looks up an order with the order number and the checkout email; the gateway verifies the pair and never returns the email in the response.
+
+`/order/:orderNo` redirects to `/success?orderNo=:orderNo` for links that omit the query string.
+
+The confirmation email is sent by the gateway when an order is created; the site does not call a separate notify route (the gateway does not expose one). If the gateway is not configured, `/api/shop/*` returns `503 SHOP_EDGE_NOT_CONFIGURED`.
+
+The gateway must have the site origin allow-listed and must enable the PayPal channel for this site; until then checkout stays on the email fallback.
 
 Order payload:
 

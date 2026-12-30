@@ -24,7 +24,7 @@ export default function TermsPage() {
           title: "Orders are requests until confirmed",
           body: [
             "Prices, stock and specifications are indicative. Submitting the contact form or emailing us does not create an order and does not reserve a watch.",
-            "Submitting the checkout form creates an order request, not a paid order. We check availability, confirm the total and send payment instructions by email. The sale is complete when payment is received and confirmed in writing. This website never asks for card details.",
+            "Submitting the checkout form creates an order. Payment is approved on PayPal when it is offered for the order; if it is not, we check availability, confirm the total and send payment instructions by email. The sale is complete when payment is received and confirmed in writing. Card details are entered on PayPal, never on this website.",
           ],
         },
         {
@@ -49,7 +49,7 @@ export default function TermsPage() {
         {
           title: "Payment, returns and warranty",
           body: [
-            "Payment is arranged after the order request is confirmed by email, on the terms stated in that email. You may return a watch within 14 days of delivery for a full refund of the purchase price; contact us before returning it. Any warranty applies only if it is stated in the written confirmation for that specific watch. Statutory rights that cannot be excluded are unaffected.",
+            "Payment is taken by PayPal at checkout when that channel is available, or arranged by email on the terms stated in the confirmation. You may return a watch within 14 days of delivery for a full refund of the purchase price; contact us before returning it. Any warranty applies only if it is stated in the written confirmation for that specific watch. Statutory rights that cannot be excluded are unaffected.",
           ],
         },
         {

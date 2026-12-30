@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           body: [
             "The contact form collects your name, email, subject, message and an optional reference number. If you send an availability enquiry or submit checkout details, we also receive the references you selected and the email you write from.",
             "The cart and wishlist are stored in your browser's local storage. The cart is sent to us when you start checkout.",
-            "This site never asks for card details. We receive the order request, the delivery details you enter and the email address you write from, so we can confirm the watch, the total and how to pay. Payment is arranged by email. We do not create customer accounts.",
+            "This site never asks for card details. PayPal processes the payment and we receive only the order reference, the amount and the payment status. We also receive the delivery details you enter and the email address you write from, so we can confirm the watch and the total. When PayPal is not available for an order, payment is arranged by email. We do not create customer accounts.",
           ],
         },
         {

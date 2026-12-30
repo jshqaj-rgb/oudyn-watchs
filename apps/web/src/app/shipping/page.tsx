@@ -11,7 +11,7 @@ export default function ShippingPage() {
     <ContentPage
       eyebrow="Shipping & returns"
       title="Shipping is quoted, not promised."
-      intro="We ship from Hong Kong. The amount shown covers the watch only; insured shipping, lead time and import taxes are confirmed before dispatch. Payment instructions follow the order request by email."
+      intro="We ship from Hong Kong. The amount shown covers the watch only; insured shipping, lead time and import taxes are confirmed before dispatch. Payment is taken by PayPal at checkout when available; otherwise instructions follow by email."
       sections={[
         {
           title: "Before dispatch",

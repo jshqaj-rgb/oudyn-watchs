@@ -50,8 +50,8 @@ export function CartView() {
           <div><dt>Shipping and insurance</dt><dd>Quoted separately</dd></div>
           <div className={styles.total}><dt>Watch total</dt><dd>{formatPrice(subtotal)}</dd></div>
         </dl>
-        <Link href="/checkout" className={styles.button}>Request this order</Link>
-        <p className={styles.note}>No payment is taken until the order and delivery cost are confirmed.</p>
+        <Link href="/checkout" className={styles.button}>Checkout</Link>
+        <p className={styles.note}>Payment is approved on PayPal at checkout. Insured shipping and import charges are confirmed before dispatch.</p>
       </aside>
     </div>
   );

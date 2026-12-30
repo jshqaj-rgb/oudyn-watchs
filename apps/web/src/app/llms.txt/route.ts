@@ -12,7 +12,7 @@ export async function GET() {
   const lines = [
     `# ${SITE.brand}`,
     "",
-    `> Independent reseller of pre-owned luxury watches in ${SITE.locations}. Every watch is inspected for authenticity before listing. Orders are submitted online as a request and confirmed by email; there is no online card payment.`,
+    `> Independent reseller of pre-owned luxury watches in ${SITE.locations}. Every watch is inspected for authenticity before listing. Payment is approved on PayPal at checkout when that channel is available for the order; otherwise the order is confirmed by email before payment.`,
     "",
     `Canonical: ${BASE}/`,
     `Contact: ${SITE.email}`,

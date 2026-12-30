@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPrice } from "@/lib/price";
-import { getShop, ShopSdkError, type ShopPaymentMethods } from "@/lib/shop";
+import { getShop, ShopSdkError } from "@/lib/shop";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -32,6 +32,7 @@ const COUNTRIES = [
 type ManualOrder = {
   orderNo: string;
   email: string;
+  fallback?: boolean;
 };
 
 function messageOf(cause: unknown): string {
@@ -54,19 +55,8 @@ export function CheckoutView() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [manual, setManual] = useState<ManualOrder | null>(null);
-  const [methods, setMethods] = useState<ShopPaymentMethods | null>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    let alive = true;
-    getShop()
-      .then((shop) => shop.payments.methods())
-      .then((list) => alive && setMethods(list))
-      .catch(() => alive && setMethods({ providers: [], currency: "USD", displayCurrency: "USD" }));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!manual) return;
@@ -74,20 +64,23 @@ export function CheckoutView() {
     confirmationRef.current?.focus({ preventScroll: true });
   }, [manual]);
 
-  const paypalEnabled = methods?.providers.some((item) => item.provider === "paypal") ?? false;
-
   if (!hydrated) return <p className={styles.status}>Reading the bag…</p>;
 
   if (manual) {
     return (
       <div className={styles.modalBackdrop}>
         <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="manual-title">
-          <p className={styles.confirmLabel}>Order request received</p>
+          <p className={styles.confirmLabel}>
+            {manual.fallback ? "PayPal unavailable — order logged" : "Order received"}
+          </p>
           <h2 ref={confirmationRef} tabIndex={-1} id="manual-title" className={styles.confirmTitle}>
-            Check your email.
+            {manual.fallback ? "We will send payment instructions." : "Check your email."}
           </h2>
           <p className={styles.emptyText}>
             We have logged request <strong>{manual.orderNo}</strong>. Nothing has been charged.
+            {manual.fallback
+              ? " PayPal could not be opened for this order, so the studio will confirm the total and payment details by email."
+              : ""}
           </p>
           <ol className={styles.manualSteps}>
             <li>A copy of this request is sent to <strong>{manual.email}</strong>.</li>
@@ -156,17 +149,17 @@ export function CheckoutView() {
 
       clearCart();
 
-      if (paypalEnabled) {
+      try {
         const session = await shop.payments.pay(order.orderNo, "paypal");
-        if (!session?.checkoutUrl) {
-          throw new ShopSdkError("PayPal did not return an approval link. Please retry.", 502, "PAYPAL_NO_LINK");
-        }
+        if (!session?.checkoutUrl) throw new Error("PayPal returned no approval link.");
         sessionStorage.setItem("oudyn.pendingOrder", order.orderNo);
         window.location.assign(session.checkoutUrl);
         return;
+      } catch {
+        // The gateway may not offer PayPal for this site; the order is logged
+        // either way and payment is arranged by email.
+        setManual({ orderNo: order.orderNo, email: form.email, fallback: true });
       }
-
-      setManual({ orderNo: order.orderNo, email: form.email });
     } catch (cause) {
       setError(messageOf(cause));
     } finally {
@@ -180,9 +173,9 @@ export function CheckoutView() {
         <section className={styles.block}>
           <p className={styles.blockTitle}>Payment and delivery</p>
           <p className={styles.paymentNote}>
-            {paypalEnabled
-              ? "Complete your delivery details, then approve the total on PayPal. The watch is reserved once PayPal confirms the payment."
-              : "Complete your delivery details and send the request. We confirm the watch, the total and how to pay by email; nothing is charged on this site."}
+            Complete your delivery details, then approve the total on PayPal. The watch is
+            reserved once PayPal confirms the payment; if PayPal is unavailable, we reply by
+            email with the confirmed total and payment instructions.
           </p>
 
           <div className={styles.fields}>
@@ -220,24 +213,16 @@ export function CheckoutView() {
 
           <div className={styles.payBox}>
             <div className={styles.payHead}>
-              <span>{paypalEnabled ? "PayPal checkout" : "Order request"}</span>
-              <span>{paypalEnabled ? "Secure approval on PayPal" : "No payment online"}</span>
+              <span>PayPal checkout</span>
+              <span>Secure approval on PayPal</span>
             </div>
-            <button className={styles.submit} type="submit" disabled={submitting || !methods}>
-              {submitting
-                ? paypalEnabled
-                  ? "Opening PayPal…"
-                  : "Sending your request…"
-                : paypalEnabled
-                  ? "Continue to PayPal"
-                  : methods
-                    ? "Send order request"
-                    : "Checking payment options…"}
+            <button className={styles.submit} type="submit" disabled={submitting}>
+              {submitting ? "Opening PayPal…" : "Continue to PayPal"}
             </button>
             <p className={styles.payNote}>
-              {paypalEnabled
-                ? "You approve the USD total on PayPal, then return here for confirmation. Nothing is charged before you approve."
-                : "Nothing is charged here. We reply from studio@oudyn.com with availability, the final total and payment instructions."}
+              You approve the USD total on PayPal and return here for confirmation; nothing is
+              charged before you approve. If PayPal cannot open for this order, the order is
+              logged and payment instructions follow by email.
             </p>
           </div>
           <p className={styles.terms}>
@@ -276,7 +261,7 @@ export function CheckoutView() {
           <div className={styles.grand}><dt>Watch total</dt><dd>{formatPrice(subtotal)}</dd></div>
         </dl>
         <p className={styles.summaryNote}>
-          USD. No payment is taken on this site; payment is arranged by email. Insured shipping, duties and any bank fees are confirmed before dispatch.
+          USD. Payment is approved on PayPal at checkout; if PayPal is unavailable, payment is arranged by email. Insured shipping, duties and any bank fees are confirmed before dispatch.
         </p>
         <Link href="/watches" className={styles.continue}>Add another watch</Link>
       </aside>

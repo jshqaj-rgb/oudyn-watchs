@@ -111,9 +111,9 @@ export function CartDrawer() {
                 <span className="mono">Subtotal</span>
                 <span className={styles.total}>{formatPrice(subtotal)}</span>
               </div>
-              <p className={styles.note}>Shipping and import taxes are confirmed by email before payment. Nothing is charged on this site.</p>
+              <p className={styles.note}>Shipping and import taxes are confirmed before dispatch. Payment is approved on PayPal at checkout.</p>
               <Link href="/checkout" className={styles.checkout} onClick={closeCart}>
-                Request this order
+                Checkout
               </Link>
               <Link href="/cart" className={styles.continue} onClick={closeCart}>
                 View bag
